@@ -1,0 +1,15 @@
+*.idea
+*.vscode
+
+node_modules/
+
+dist/
+
+.hbuilderx/
+
+data/
+
+fe-parks-uniapp.iml
+
+target
+target/

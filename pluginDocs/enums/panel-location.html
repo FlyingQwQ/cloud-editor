@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PanelLocation 与视图位置 — 云端插件开发文档</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header class="site-header">
+<div class="logo">Code<span>Editor</span> Plugin Docs</div>
+<nav>
+<a href="../index.html">首页</a>
+<a href="../guide/overview.html">开发指南</a>
+<a href="../api/commands.html">API 参考</a>
+<a href="../faq/common-issues.html">常见问题</a>
+</nav>
+</header>
+<aside class="sidebar">
+<div class="category">快速开始</div>
+<div class="category-items">
+<a href="../index.html">首页</a>
+</div>
+<div class="category">开发指南</div>
+<div class="category-items">
+<a href="../guide/overview.html">概述与生命周期</a>
+<a href="../guide/project-structure.html">项目结构</a>
+<a href="../guide/manifest.html">manifest.json 清单</a>
+<a href="../guide/plugin-properties.html">plugin.properties</a>
+<a href="../guide/build-deploy.html">构建与部署</a>
+</div>
+<div class="category">前端 API</div>
+<div class="category-items">
+<a href="../api/entry-pattern.html">入口文件模式</a>
+<a href="../api/context.html">context 对象</a>
+<a href="../api/commands.html">api.commands</a>
+<a href="../api/window.html">api.window</a>
+<a href="../api/workspace.html">api.workspace</a>
+<a href="../api/editor.html">api.editor</a>
+<a href="../api/languages.html">api.languages</a>
+<a href="../api/menus.html">api.menus</a>
+<a href="../api/views.html">api.views</a>
+<a href="../api/panels.html">api.panels</a>
+<a href="../api/keybindings.html">api.keybindings</a>
+<a href="../api/notifications.html">api.notifications</a>
+<a href="../api/components.html">api.components</a>
+<a href="../api/themes.html">api.themes</a>
+<a href="../api/auth.html">api.auth</a>
+<a href="../api/webviews.html">api.webviews</a>
+<a href="../api/terminal.html">api.terminal</a>
+<a href="../api/event-bus.html">api._eventBus</a>
+<a href="../api/sandbox.html">window.__pluginSandbox</a>
+</div>
+<div class="category">Webview 开发</div>
+<div class="category-items">
+<a href="../webview/iframe-mode.html">iframe 隔离模式</a>
+<a href="../webview/vue-mode.html">原生 Vue 组件模式</a>
+<a href="../webview/editor-panel.html">编辑器区域面板</a>
+</div>
+<div class="category">Java 后端</div>
+<div class="category-items">
+<a href="../backend/plugin-entry.html">PluginEntry 接口</a>
+<a href="../backend/rest-controller.html">REST 控制器</a>
+<a href="../backend/plugin-management-api.html">插件管理 API</a>
+</div>
+<div class="category">枚举与常量</div>
+<div class="category-items">
+<a href="completion-item-kind.html">CompletionItemKind</a>
+<a href="diagnostic-severity.html">DiagnosticSeverity</a>
+<a href="symbol-kind.html">SymbolKind</a>
+<a href="panel-location.html" class="active">PanelLocation</a>
+<a href="status-bar-position.html">StatusBarPosition</a>
+</div>
+<div class="category">常见问题</div>
+<div class="category-items">
+<a href="../faq/common-issues.html">常见问题汇总</a>
+</div>
+</aside>
+<main class="content-area">
+<article>
+<h1>PanelLocation 与视图位置</h1>
+<p>编辑器提供多种位置常量，用于控制面板、视图、状态栏项和进度指示器的显示位置。不同类型的 UI 组件使用不同的位置枚举。</p>
+
+<h2>PanelLocation</h2>
+<p><code>PanelLocation</code> 用于 <code>api.panels.create()</code> 创建面板时指定显示区域。</p>
+<table>
+<thead><tr><th>值</th><th>描述</th><th>使用场景</th></tr></thead>
+<tbody>
+<tr><td><code>'right'</code></td><td>右侧面板区域</td><td>适合展示辅助信息、属性面板、大纲视图等。面板在编辑器右侧以侧边栏形式显示。</td></tr>
+<tr><td><code>'bottom'</code></td><td>底部面板区域</td><td>适合展示终端输出、日志、搜索结果等。面板在编辑器底部以水平条形式显示。</td></tr>
+<tr><td><code>'editor'</code></td><td>编辑器区域，作为编辑器标签页打开</td><td>适合展示需要较大显示空间的内容，如预览、文档、配置页面等。面板与代码编辑器共享标签栏。</td></tr>
+</tbody>
+</table>
+<pre><code>// 创建右侧面板
+const rightPanel = api.panels.create('my-panel', {
+  title: 'My Panel',
+  location: 'right',
+  component: MyPanelComponent
+});
+
+// 创建底部面板
+const bottomPanel = api.panels.create('output-panel', {
+  title: 'Output',
+  location: 'bottom',
+  component: OutputComponent
+});
+
+// 创建编辑器区域面板
+const editorPanel = api.panels.create('preview-panel', {
+  title: 'Preview',
+  location: 'editor',
+  component: PreviewComponent
+});</code></pre>
+
+<h2>View Location</h2>
+<p>视图位置用于 <code>api.views.registerView()</code> 注册视图时指定显示区域。</p>
+<table>
+<thead><tr><th>值</th><th>描述</th><th>使用场景</th></tr></thead>
+<tbody>
+<tr><td><code>'sidebar'</code></td><td>侧边栏区域</td><td>适合展示文件树、搜索面板、扩展列表等。视图在编辑器左侧或右侧的侧边栏中显示，可折叠。</td></tr>
+</tbody>
+</table>
+<pre><code>// 注册侧边栏视图
+const view = api.views.registerView('my-view', {
+  title: 'My View',
+  location: 'sidebar',
+  component: MyViewComponent,
+  icon: 'file-icon'
+});</code></pre>
+
+<h2>StatusBarPosition</h2>
+<p><code>StatusBarPosition</code> 用于 <code>api.window.createStatusBarItem()</code> 创建状态栏项时指定显示位置。</p>
+<table>
+<thead><tr><th>值</th><th>描述</th><th>使用场景</th></tr></thead>
+<tbody>
+<tr><td><code>'left'</code></td><td>左侧状态栏</td><td>适合展示编辑状态、语言模式、编码格式等全局信息。</td></tr>
+<tr><td><code>'right'</code></td><td>右侧状态栏</td><td>适合展示行号列号、缩进设置、通知图标等辅助信息。</td></tr>
+</tbody>
+</table>
+<p>优先级规则：数字越大，在 <code>'left'</code> 位置越靠左，在 <code>'right'</code> 位置越靠右。</p>
+<pre><code>// 创建左侧状态栏项
+const leftItem = api.window.createStatusBarItem('left', 100);
+leftItem.text = 'JavaScript';
+leftItem.show();
+
+// 创建右侧状态栏项
+const rightItem = api.window.createStatusBarItem('right', 50);
+rightItem.text = 'Ln 1, Col 1';
+rightItem.show();</code></pre>
+
+<h2>ProgressLocation</h2>
+<p><code>ProgressLocation</code> 用于 <code>api.window.withProgress()</code> 显示进度指示器时指定显示区域。</p>
+<table>
+<thead><tr><th>值</th><th>描述</th><th>使用场景</th></tr></thead>
+<tbody>
+<tr><td><code>'window'</code></td><td>窗口级别</td><td>在窗口右上角显示全局进度指示器，适合长时间运行的全局任务。</td></tr>
+<tr><td><code>'view'</code></td><td>视图区域</td><td>在特定视图中显示进度指示器，适合视图内的加载任务。</td></tr>
+<tr><td><code>'panel'</code></td><td>面板区域</td><td>在面板中显示进度指示器，适合面板内的操作任务。</td></tr>
+<tr><td><code>'statusBar'</code></td><td>状态栏区域</td><td>在状态栏中显示进度指示器，适合轻量级的后台任务。</td></tr>
+</tbody>
+</table>
+<pre><code>// 窗口级别进度
+api.window.withProgress({
+  location: 'window',
+  title: 'Building project...'
+}, async (progress) => {
+  progress.report({ message: 'Compiling...', increment: 30 });
+  await compileProject();
+  progress.report({ message: 'Packaging...', increment: 70 });
+  await packageProject();
+});
+
+// 状态栏进度
+api.window.withProgress({
+  location: 'statusBar',
+  title: 'Syncing...'
+}, async (progress) => {
+  await syncData();
+});</code></pre>
+
+<h2>ContainerLocation</h2>
+<p><code>ContainerLocation</code> 用于定义容器组件的布局位置。</p>
+<table>
+<thead><tr><th>值</th><th>描述</th><th>使用场景</th></tr></thead>
+<tbody>
+<tr><td><code>'left'</code></td><td>左侧区域</td><td>容器显示在编辑器左侧，通常用于侧边栏容器。</td></tr>
+<tr><td><code>'right'</code></td><td>右侧区域</td><td>容器显示在编辑器右侧，通常用于辅助面板容器。</td></tr>
+<tr><td><code>'bottom'</code></td><td>底部区域</td><td>容器显示在编辑器底部，通常用于终端/输出面板容器。</td></tr>
+<tr><td><code>'top'</code></td><td>顶部区域</td><td>容器显示在编辑器顶部，通常用于工具栏容器。</td></tr>
+<tr><td><code>'auxiliary'</code></td><td>辅助区域</td><td>容器显示在辅助区域，用于次要信息展示。</td></tr>
+</tbody>
+</table>
+<pre><code>// 注册容器
+const container = api.views.registerContainer('my-container', {
+  title: 'My Tools',
+  location: 'right',
+  icon: 'tools-icon',
+  views: ['my-view-1', 'my-view-2']
+});</code></pre>
+
+<h2>位置常量速查表</h2>
+<table>
+<thead><tr><th>枚举类型</th><th>可用值</th><th>关联 API</th></tr></thead>
+<tbody>
+<tr><td><code>PanelLocation</code></td><td><code>'right'</code> / <code>'bottom'</code> / <code>'editor'</code></td><td><code>api.panels.create()</code></td></tr>
+<tr><td>View Location</td><td><code>'sidebar'</code></td><td><code>api.views.registerView()</code></td></tr>
+<tr><td><code>StatusBarPosition</code></td><td><code>'left'</code> / <code>'right'</code></td><td><code>api.window.createStatusBarItem()</code></td></tr>
+<tr><td><code>ProgressLocation</code></td><td><code>'window'</code> / <code>'view'</code> / <code>'panel'</code> / <code>'statusBar'</code></td><td><code>api.window.withProgress()</code></td></tr>
+<tr><td><code>ContainerLocation</code></td><td><code>'left'</code> / <code>'right'</code> / <code>'bottom'</code> / <code>'top'</code> / <code>'auxiliary'</code></td><td><code>api.views.registerContainer()</code></td></tr>
+</tbody>
+</table>
+
+</article>
+</main>
+<script src="../js/main.js"></script>
+</body>
+</html>

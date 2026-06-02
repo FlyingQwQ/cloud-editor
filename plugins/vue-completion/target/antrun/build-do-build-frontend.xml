@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="maven-antrun-" default="do-build-frontend">
+  <target name="do-build-frontend" if="web-src.exists">
+    <echo message="Building frontend assets for plugin vue-completion..." />
+    <exec failonerror="true" dir="C:\Users\Ning\Desktop\test\plugins\vue-completion/web-src" executable="npm" osfamily="unix">
+      <arg value="install" />
+    </exec>
+    <exec failonerror="true" dir="C:\Users\Ning\Desktop\test\plugins\vue-completion/web-src" executable="npm" osfamily="unix">
+      <arg value="run" />
+      <arg value="build" />
+    </exec>
+    <exec failonerror="true" dir="C:\Users\Ning\Desktop\test\plugins\vue-completion/web-src" executable="cmd" osfamily="windows">
+      <arg value="/c" />
+      <arg value="npm install" />
+    </exec>
+    <exec failonerror="true" dir="C:\Users\Ning\Desktop\test\plugins\vue-completion/web-src" executable="cmd" osfamily="windows">
+      <arg value="/c" />
+      <arg value="npm run build" />
+    </exec>
+    <echo message="Frontend build complete for plugin vue-completion" />
+  </target>
+</project>

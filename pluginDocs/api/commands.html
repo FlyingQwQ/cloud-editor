@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>api.commands — OpenCode Plugin Docs</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="logo">Code<span>Editor</span> Plugin Docs</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../guide/overview.html">开发指南</a>
+      <a href="commands.html">API 参考</a>
+      <a href="../faq/common-issues.html">常见问题</a>
+    </nav>
+  </header>
+  <aside class="sidebar">
+    <div class="category">快速开始</div>
+    <div class="category-items">
+      <a href="../index.html">首页</a>
+    </div>
+    <div class="category">开发指南</div>
+    <div class="category-items">
+      <a href="../guide/overview.html">概述与生命周期</a>
+      <a href="../guide/project-structure.html">项目结构</a>
+      <a href="../guide/manifest.html">manifest.json 清单</a>
+      <a href="../guide/plugin-properties.html">plugin.properties</a>
+      <a href="../guide/build-deploy.html">构建与部署</a>
+    </div>
+    <div class="category">前端 API</div>
+    <div class="category-items">
+      <a href="entry-pattern.html">入口文件模式</a>
+      <a href="context.html">context 对象</a>
+      <a href="commands.html">api.commands</a>
+      <a href="window.html">api.window</a>
+      <a href="workspace.html">api.workspace</a>
+      <a href="editor.html">api.editor</a>
+      <a href="languages.html">api.languages</a>
+      <a href="menus.html">api.menus</a>
+      <a href="views.html">api.views</a>
+      <a href="panels.html">api.panels</a>
+      <a href="keybindings.html">api.keybindings</a>
+      <a href="notifications.html">api.notifications</a>
+      <a href="components.html">api.components</a>
+      <a href="themes.html">api.themes</a>
+      <a href="auth.html">api.auth</a>
+      <a href="webviews.html">api.webviews</a>
+      <a href="terminal.html">api.terminal</a>
+      <a href="event-bus.html">api._eventBus</a>
+      <a href="sandbox.html">window.__pluginSandbox</a>
+    </div>
+    <div class="category">Webview 开发</div>
+    <div class="category-items">
+      <a href="../webview/iframe-mode.html">iframe 隔离模式</a>
+      <a href="../webview/vue-mode.html">原生 Vue 组件模式</a>
+      <a href="../webview/editor-panel.html">编辑器区域面板</a>
+    </div>
+    <div class="category">Java 后端</div>
+    <div class="category-items">
+      <a href="../backend/plugin-entry.html">PluginEntry 接口</a>
+      <a href="../backend/rest-controller.html">REST 控制器</a>
+      <a href="../backend/plugin-management-api.html">插件管理 API</a>
+    </div>
+    <div class="category">枚举与常量</div>
+    <div class="category-items">
+      <a href="../enums/completion-item-kind.html">CompletionItemKind</a>
+      <a href="../enums/diagnostic-severity.html">DiagnosticSeverity</a>
+      <a href="../enums/symbol-kind.html">SymbolKind</a>
+      <a href="../enums/panel-location.html">PanelLocation</a>
+      <a href="../enums/status-bar-position.html">StatusBarPosition</a>
+    </div>
+    <div class="category">常见问题</div>
+    <div class="category-items">
+      <a href="../faq/common-issues.html">常见问题汇总</a>
+    </div>
+  </aside>
+  <main class="content-area">
+    <article>
+      <h1>api.commands</h1>
+      <p>命令系统是插件与编辑器交互的核心机制。通过 <code>api.commands</code> 可以注册、执行和查询命令。</p>
+
+      <h2>registerCommand</h2>
+      <p>注册一个命令到命令注册表。命令 ID 建议使用 <code>插件名.命令名</code> 格式以避免冲突。</p>
+
+      <div class="param-block">
+        <span class="param-name">registerCommand</span><span class="param-type">Function(id, handler, options?) -> Disposable</span>
+      </div>
+
+      <h3>参数</h3>
+      <table>
+        <thead>
+          <tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>String</td><td>是</td><td>命令的唯一标识符，建议格式 <code>pluginName.commandName</code></td></tr>
+          <tr><td><code>handler</code></td><td>Function(...args) -> any</td><td>是</td><td>命令执行时的回调函数，可接收任意参数</td></tr>
+          <tr><td><code>options</code></td><td>Object</td><td>否</td><td>命令的元信息选项</td></tr>
+        </tbody>
+      </table>
+
+      <h3>options 对象</h3>
+      <table>
+        <thead>
+          <tr><th>字段</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>title</code></td><td>String</td><td>''</td><td>命令在命令面板中显示的标题</td></tr>
+          <tr><td><code>category</code></td><td>String</td><td>''</td><td>命令分类，在命令面板中显示为 "Category: Title"</td></tr>
+          <tr><td><code>icon</code></td><td>String</td><td>''</td><td>命令图标，支持 codicon 名称（如 <code>'smile'</code>、<code>'gear'</code>）</td></tr>
+          <tr><td><code>keybinding</code></td><td>String</td><td>''</td><td>关联的快捷键，如 <code>'ctrl+shift+h'</code></td></tr>
+          <tr><td><code>when</code></td><td>String</td><td>''</td><td>命令启用条件表达式，如 <code>'editorFocus'</code></td></tr>
+          <tr><td><code>enabled</code></td><td>Boolean</td><td>true</td><td>命令是否启用</td></tr>
+        </tbody>
+      </table>
+
+      <h3>返回值</h3>
+      <p>返回一个 <code>Disposable</code> 对象，调用其 <code>dispose()</code> 方法可取消注册该命令。建议添加到 <code>context.subscriptions</code> 中。</p>
+
+      <h3>示例</h3>
+      <pre><code>function activate(context, api) {
+  // 基本命令注册
+  const disposable = api.commands.registerCommand(
+    'myPlugin.sayHello',
+    (name) => {
+      console.log(`Hello, ${name}!`);
+    }
+  );
+  context.subscriptions.add(disposable);
+
+  // 带完整选项的命令注册
+  api.commands.registerCommand(
+    'myPlugin.format',
+    (document) => {
+      // 格式化逻辑
+      return { formatted: true };
+    },
+    {
+      title: 'Format Document',
+      category: 'My Plugin',
+      icon: 'format',
+      keybinding: 'ctrl+alt+f',
+      when: 'editorFocus',
+      enabled: true
+    }
+  );
+
+  // 带异步处理的命令
+  api.commands.registerCommand(
+    'myPlugin.fetchData',
+    async (url) => {
+      const response = await fetch(url);
+      const data = await response.json();
+      return data;
+    },
+    {
+      title: 'Fetch Data',
+      category: 'My Plugin'
+    }
+  );
+}</code></pre>
+
+      <h2>executeCommand</h2>
+      <p>同步执行一个已注册的命令。如果命令不存在，会打印警告并返回 <code>undefined</code>。</p>
+
+      <div class="param-block">
+        <span class="param-name">executeCommand</span><span class="param-type">Function(id, ...args) -> any</span>
+      </div>
+
+      <h3>参数</h3>
+      <table>
+        <thead>
+          <tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>String</td><td>是</td><td>要执行的命令 ID</td></tr>
+          <tr><td><code>...args</code></td><td>any</td><td>否</td><td>传递给命令 handler 的参数</td></tr>
+        </tbody>
+      </table>
+
+      <h3>返回值</h3>
+      <p>返回命令 handler 的返回值。如果命令不存在，返回 <code>undefined</code>。</p>
+
+      <h3>示例</h3>
+      <pre><code>// 执行无参命令
+api.commands.executeCommand('myPlugin.sayHello');
+
+// 执行带参命令
+api.commands.executeCommand('myPlugin.sayHello', 'World');
+
+// 获取命令返回值
+const result = api.commands.executeCommand('myPlugin.format', document);
+console.log('格式化结果:', result);
+
+// 执行内置命令
+api.commands.executeCommand('workbench.action.files.save');
+api.commands.executeCommand('workbench.action.quickOpen');</code></pre>
+
+      <h2>executeCommandAsync</h2>
+      <p>异步执行一个已注册的命令。与 <code>executeCommand</code> 的区别在于会等待 Promise resolve 后返回结果。</p>
+
+      <div class="param-block">
+        <span class="param-name">executeCommandAsync</span><span class="param-type">Function(id, ...args) -> Promise&lt;any&gt;</span>
+      </div>
+
+      <h3>参数</h3>
+      <table>
+        <thead>
+          <tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>String</td><td>是</td><td>要执行的命令 ID</td></tr>
+          <tr><td><code>...args</code></td><td>any</td><td>否</td><td>传递给命令 handler 的参数</td></tr>
+        </tbody>
+      </table>
+
+      <h3>返回值</h3>
+      <p>返回 Promise，resolve 为命令 handler 的返回值。如果命令不存在，Promise resolve 为 <code>undefined</code>。</p>
+
+      <h3>示例</h3>
+      <pre><code>// 异步执行命令并等待结果
+const data = await api.commands.executeCommandAsync('myPlugin.fetchData', '/api/data');
+console.log('获取到的数据:', data);
+
+// 错误处理
+try {
+  const result = await api.commands.executeCommandAsync('myPlugin.longRunningTask');
+  console.log('任务完成:', result);
+} catch (error) {
+  console.error('任务失败:', error);
+}
+
+// 在命令中调用另一个异步命令
+api.commands.registerCommand('myPlugin.pipeline', async () => {
+  const step1 = await api.commands.executeCommandAsync('myPlugin.step1');
+  const step2 = await api.commands.executeCommandAsync('myPlugin.step2', step1);
+  return step2;
+});</code></pre>
+
+      <h2>getCommands</h2>
+      <p>获取所有已注册命令的列表。</p>
+
+      <div class="param-block">
+        <span class="param-name">getCommands</span><span class="param-type">Function() -> Array&lt;{ id: String, title: String, category: String }&gt;</span>
+      </div>
+
+      <h3>返回值</h3>
+      <p>返回命令信息对象数组，每个对象包含 <code>id</code>（命令 ID）、<code>title</code>（标题）、<code>category</code>（分类）。</p>
+
+      <h3>示例</h3>
+      <pre><code>// 获取所有命令
+const commands = api.commands.getCommands();
+console.log('已注册命令数量:', commands.length);
+
+// 过滤特定插件的命令
+const myCommands = commands.filter(cmd => cmd.id.startsWith('myPlugin.'));
+myCommands.forEach(cmd => {
+  console.log(`- ${cmd.category ? cmd.category + ': ' : ''}${cmd.title} (${cmd.id})`);
+});
+
+// 检查命令面板中可用的命令
+const visibleCommands = commands.filter(cmd => cmd.title);
+console.log('可见命令:', visibleCommands.map(c => c.id));</code></pre>
+
+      <h2>getCommand</h2>
+      <p>获取指定 ID 命令的详细信息。</p>
+
+      <div class="param-block">
+        <span class="param-name">getCommand</span><span class="param-type">Function(id) -> Object | undefined</span>
+      </div>
+
+      <h3>参数</h3>
+      <table>
+        <thead>
+          <tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>String</td><td>是</td><td>命令 ID</td></tr>
+        </tbody>
+      </table>
+
+      <h3>返回值</h3>
+      <p>返回命令对象（包含 <code>id</code>、<code>title</code>、<code>category</code>、<code>icon</code>、<code>keybinding</code>、<code>when</code>、<code>enabled</code> 等字段），如果命令不存在则返回 <code>undefined</code>。</p>
+
+      <h3>示例</h3>
+      <pre><code>// 获取命令信息
+const cmd = api.commands.getCommand('myPlugin.format');
+if (cmd) {
+  console.log('命令标题:', cmd.title);
+  console.log('命令分类:', cmd.category);
+  console.log('快捷键:', cmd.keybinding);
+  console.log('启用条件:', cmd.when);
+  console.log('是否启用:', cmd.enabled);
+} else {
+  console.log('命令不存在');
+}
+
+// 检查命令是否已注册
+const existing = api.commands.getCommand('someCommand');
+if (!existing) {
+  // 安全注册，避免重复
+  api.commands.registerCommand('someCommand', () => {}, { title: 'Some Command' });
+}</code></pre>
+
+      <h2>hasCommand</h2>
+      <p>检查指定 ID 的命令是否已注册。</p>
+
+      <div class="param-block">
+        <span class="param-name">hasCommand</span><span class="param-type">Function(id) -> Boolean</span>
+      </div>
+
+      <h3>参数</h3>
+      <table>
+        <thead>
+          <tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>String</td><td>是</td><td>要检查的命令 ID</td></tr>
+        </tbody>
+      </table>
+
+      <h3>返回值</h3>
+      <p>返回 <code>true</code>（命令已注册）或 <code>false</code>（命令未注册）。</p>
+
+      <h3>示例</h3>
+      <pre><code>// 检查命令是否存在
+if (api.commands.hasCommand('myPlugin.format')) {
+  api.commands.executeCommand('myPlugin.format');
+} else {
+  console.warn('格式化命令未注册');
+}
+
+// 条件注册：避免重复注册
+if (!api.commands.hasCommand('myPlugin.init')) {
+  api.commands.registerCommand('myPlugin.init', () => {
+    console.log('初始化完成');
+  }, { title: 'Initialize' });
+}
+
+// 检查内置命令
+const canSave = api.commands.hasCommand('workbench.action.files.save');
+console.log('保存命令可用:', canSave);</code></pre>
+
+      <h2>方法汇总</h2>
+      <table>
+        <thead>
+          <tr><th>方法</th><th>返回类型</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>registerCommand(id, handler, options?)</code></td><td>Disposable</td><td>注册命令</td></tr>
+          <tr><td><code>executeCommand(id, ...args)</code></td><td>any</td><td>同步执行命令</td></tr>
+          <tr><td><code>executeCommandAsync(id, ...args)</code></td><td>Promise&lt;any&gt;</td><td>异步执行命令</td></tr>
+          <tr><td><code>getCommands()</code></td><td>Array&lt;Object&gt;</td><td>获取所有命令列表</td></tr>
+          <tr><td><code>getCommand(id)</code></td><td>Object | undefined</td><td>获取指定命令信息</td></tr>
+          <tr><td><code>hasCommand(id)</code></td><td>Boolean</td><td>检查命令是否已注册</td></tr>
+        </tbody>
+      </table>
+    </article>
+  </main>
+  <script src="../js/main.js"></script>
+</body>
+</html>

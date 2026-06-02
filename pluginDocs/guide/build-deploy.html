@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>构建与部署 — 云端插件开发文档</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header class="site-header">
+<div class="logo">Code<span>Editor</span> Plugin Docs</div>
+<nav>
+<a href="../index.html">首页</a>
+<a href="overview.html">开发指南</a>
+<a href="../api/commands.html">API 参考</a>
+<a href="../faq/common-issues.html">常见问题</a>
+</nav>
+</header>
+<aside class="sidebar">
+<div class="category">快速开始</div>
+<div class="category-items">
+<a href="../index.html">首页</a>
+</div>
+<div class="category">开发指南</div>
+<div class="category-items">
+<a href="overview.html">概述与生命周期</a>
+<a href="project-structure.html">项目结构</a>
+<a href="manifest.html">manifest.json 清单</a>
+<a href="plugin-properties.html">plugin.properties</a>
+<a href="build-deploy.html" class="active">构建与部署</a>
+</div>
+<div class="category">前端 API</div>
+<div class="category-items">
+<a href="../api/entry-pattern.html">入口文件模式</a>
+<a href="../api/context.html">context 对象</a>
+<a href="../api/commands.html">api.commands</a>
+<a href="../api/window.html">api.window</a>
+<a href="../api/workspace.html">api.workspace</a>
+<a href="../api/editor.html">api.editor</a>
+<a href="../api/languages.html">api.languages</a>
+<a href="../api/menus.html">api.menus</a>
+<a href="../api/views.html">api.views</a>
+<a href="../api/panels.html">api.panels</a>
+<a href="../api/keybindings.html">api.keybindings</a>
+<a href="../api/notifications.html">api.notifications</a>
+<a href="../api/components.html">api.components</a>
+<a href="../api/themes.html">api.themes</a>
+<a href="../api/auth.html">api.auth</a>
+<a href="../api/webviews.html">api.webviews</a>
+<a href="../api/terminal.html">api.terminal</a>
+<a href="../api/event-bus.html">api._eventBus</a>
+<a href="../api/sandbox.html">window.__pluginSandbox</a>
+</div>
+<div class="category">Webview 开发</div>
+<div class="category-items">
+<a href="../webview/iframe-mode.html">iframe 隔离模式</a>
+<a href="../webview/vue-mode.html">原生 Vue 组件模式</a>
+<a href="../webview/editor-panel.html">编辑器区域面板</a>
+</div>
+<div class="category">Java 后端</div>
+<div class="category-items">
+<a href="../backend/plugin-entry.html">PluginEntry 接口</a>
+<a href="../backend/rest-controller.html">REST 控制器</a>
+<a href="../backend/plugin-management-api.html">插件管理 API</a>
+</div>
+<div class="category">枚举与常量</div>
+<div class="category-items">
+<a href="../enums/completion-item-kind.html">CompletionItemKind</a>
+<a href="../enums/diagnostic-severity.html">DiagnosticSeverity</a>
+<a href="../enums/symbol-kind.html">SymbolKind</a>
+<a href="../enums/panel-location.html">PanelLocation</a>
+<a href="../enums/status-bar-position.html">StatusBarPosition</a>
+</div>
+<div class="category">常见问题</div>
+<div class="category-items">
+<a href="../faq/common-issues.html">常见问题汇总</a>
+</div>
+</aside>
+<main class="content-area">
+<article>
+<h1>构建与部署</h1>
+<p>插件构建分为前端构建（Vite）和后端打包（Maven）两个阶段。前端构建将 <code>web-src/</code> 中的源码打包为 IIFE 格式的 <code>web/index.js</code>，后端打包将 Java 类、web 资源和 <code>META-INF/plugin.properties</code> 合并为 JAR 文件。</p>
+
+<h2>vite.config.js 配置详解</h2>
+<p>每个插件的 <code>web-src/vite.config.js</code> 是前端构建的核心配置。以下是一个包含 Vue 组件的插件的完整配置：</p>
+<pre><code>import { defineConfig } from 'vite';
+import { copyFileSync } from 'fs';
+import { resolve } from 'path';
+import vue2 from '@vitejs/plugin-vue2';
+
+function copyManifestPlugin() {
+  return {
+    name: 'copy-manifest',
+    closeBundle() {
+      const src = resolve(__dirname, 'manifest.json');
+      const dest = resolve(__dirname, '..', 'web', 'manifest.json');
+      try {
+        copyFileSync(src, dest);
+      } catch (e) {
+        // ignore if manifest doesn't exist
+      }
+    }
+  };
+}
+
+export default defineConfig({
+  build: {
+    lib: {
+      entry: resolve(__dirname, 'index.js'),
+      name: 'MyPlugin',
+      formats: ['iife'],
+      fileName: () => 'index.js'
+    },
+    outDir: resolve(__dirname, '..', 'web'),
+    emptyOutDir: true,
+    rollupOptions: {
+      external: ['vue'],
+      output: {
+        globals: {
+          vue: 'Vue'
+        }
+      }
+    }
+  },
+  plugins: [vue2(), copyManifestPlugin()]
+});</code></pre>
+
+<h3>IIFE 格式说明</h3>
+<p><code>formats: ['iife']</code> 表示输出为 Immediately Invoked Function Expression（立即执行函数表达式）格式。这是插件系统要求的输出格式，原因如下：</p>
+<ul>
+<li>PluginModuleLoader 通过 <code>new Function()</code> 执行插件 JS 代码，需要一个自包含的、不依赖模块系统的代码块</li>
+<li>IIFE 格式将所有代码包裹在一个函数作用域内，避免污染全局命名空间（除了 <code>window.__pluginExports</code> 导出对象）</li>
+<li>IIFE 格式不使用 <code>import/export</code> 语句，所有依赖在构建时被内联或通过 <code>globals</code> 映射到全局变量</li>
+<li>与 ES Module 或 CommonJS 格式不同，IIFE 可以在浏览器中直接执行，不需要模块加载器</li>
+</ul>
+
+<h3>external 和 globals 说明</h3>
+<p><code>rollupOptions.external</code> 和 <code>rollupOptions.output.globals</code> 是处理外部依赖的关键配置：</p>
+<ul>
+<li><code>external: ['vue']</code>：告诉 Vite 不要将 Vue 打包进插件 bundle。Vue 由宿主应用通过 <code>window.Vue</code> 全局提供，如果每个插件都打包一份 Vue，会导致版本冲突和包体积膨胀</li>
+<li><code>globals: { vue: 'Vue' }</code>：当 IIFE 中遇到 <code>import Vue from 'vue'</code> 时，将其映射为全局变量 <code>window.Vue</code>。这样插件代码中的 <code>Vue</code> 引用实际指向宿主提供的 Vue 实例</li>
+<li>如果插件还使用了 Vuex，需要添加 <code>'vuex'</code> 到 external 和 globals：<code>external: ['vue', 'vuex']</code>，<code>globals: { vue: 'Vue', vuex: 'Vuex' }</code></li>
+<li>不使用 Vue 组件的插件（如 vue-highlight）可以不声明 Vue 为 external，也不需要 <code>vue2</code> 插件</li>
+</ul>
+
+<h3>copyManifestPlugin 说明</h3>
+<p><code>copyManifestPlugin</code> 是一个自定义 Vite 插件，在构建完成后（<code>closeBundle</code> 钩子）将 <code>web-src/manifest.json</code> 复制到 <code>web/manifest.json</code>：</p>
+<ul>
+<li>Vite 的 lib 模式只会打包 JS 入口文件，不会自动复制 <code>manifest.json</code> 等非 JS 资源</li>
+<li>前端通过 <code>GET /api/plugins/{id}/manifest</code> 加载 <code>web/manifest.json</code>，此文件必须存在于构建输出目录中</li>
+<li><code>closeBundle</code> 钩子在所有文件写入完成后触发，确保 <code>web/</code> 目录已经创建</li>
+<li>使用 <code>try/catch</code> 处理 manifest 不存在的情况，避免构建失败</li>
+</ul>
+
+<div class="callout info">
+<div class="callout-title">[i] 不使用 Vue 组件的插件配置</div>
+<p>如果插件不使用 Vue 单文件组件（如 vue-highlight 仅提供语言定义），可以简化配置：</p>
+<pre><code>import { defineConfig } from 'vite';
+import { copyFileSync } from 'fs';
+import { resolve } from 'path';
+
+function copyManifestPlugin() {
+  return {
+    name: 'copy-manifest',
+    closeBundle() {
+      const src = resolve(__dirname, 'manifest.json');
+      const dest = resolve(__dirname, '..', 'web', 'manifest.json');
+      try { copyFileSync(src, dest); } catch (e) {}
+    }
+  };
+}
+
+export default defineConfig({
+  build: {
+    lib: {
+      entry: resolve(__dirname, 'index.js'),
+      name: 'VueHighlightPlugin',
+      formats: ['iife'],
+      fileName: () => 'index.js'
+    },
+    outDir: resolve(__dirname, '..', 'web'),
+    emptyOutDir: true,
+    rollupOptions: {
+      output: { globals: {} }
+    }
+  },
+  plugins: [copyManifestPlugin()]
+});</code></pre>
+<p>关键区别：不使用 <code>vue2</code> 插件，不声明 Vue 为 external，<code>globals</code> 为空对象。</p>
+</div>
+
+<h2>pom.xml 模板</h2>
+<p>插件的 <code>pom.xml</code> 继承 <code>editor-plugin-parent</code>，parent POM 提供了完整的构建流程：自动生成 plugin.properties、执行前端构建、复制 web 资源、打包 JAR。</p>
+
+<h3>纯前端插件 pom.xml</h3>
+<pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd"&gt;
+    &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+
+    &lt;parent&gt;
+        &lt;groupId&gt;com.editor&lt;/groupId&gt;
+        &lt;artifactId&gt;editor-plugin-parent&lt;/artifactId&gt;
+        &lt;version&gt;1.0.0&lt;/version&gt;
+    &lt;/parent&gt;
+
+    &lt;artifactId&gt;my-plugin-plugin&lt;/artifactId&gt;
+    &lt;name&gt;My Plugin&lt;/name&gt;
+    &lt;description&gt;A pure frontend plugin&lt;/description&gt;
+
+    &lt;properties&gt;
+        &lt;plugin.id&gt;my-plugin&lt;/plugin.id&gt;
+        &lt;plugin.main-class&gt;com.editor.plugin.EmptyPluginEntry&lt;/plugin.main-class&gt;
+        &lt;plugin.author&gt;Author Name&lt;/plugin.author&gt;
+        &lt;plugin.skip.frontend-build&gt;false&lt;/plugin.skip.frontend-build&gt;
+    &lt;/properties&gt;
+&lt;/project&gt;</code></pre>
+
+<h3>混合插件 pom.xml</h3>
+<pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd"&gt;
+    &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+
+    &lt;parent&gt;
+        &lt;groupId&gt;com.editor&lt;/groupId&gt;
+        &lt;artifactId&gt;editor-plugin-parent&lt;/artifactId&gt;
+        &lt;version&gt;1.0.0&lt;/version&gt;
+    &lt;/parent&gt;
+
+    &lt;artifactId&gt;my-plugin-plugin&lt;/artifactId&gt;
+    &lt;name&gt;My Plugin&lt;/name&gt;
+    &lt;description&gt;A hybrid plugin with Java backend and JS frontend&lt;/description&gt;
+
+    &lt;properties&gt;
+        &lt;plugin.id&gt;my-plugin&lt;/plugin.id&gt;
+        &lt;plugin.main-class&gt;com.editor.extensions.my.MyPluginEntry&lt;/plugin.main-class&gt;
+        &lt;plugin.author&gt;Author Name&lt;/plugin.author&gt;
+        &lt;plugin.component-scan&gt;com.editor.extensions.my&lt;/plugin.component-scan&gt;
+        &lt;plugin.mapper-scan&gt;com.editor.extensions.my.mapper&lt;/plugin.mapper-scan&gt;
+        &lt;plugin.skip.frontend-build&gt;false&lt;/plugin.skip.frontend-build&gt;
+    &lt;/properties&gt;
+
+    &lt;dependencies&gt;
+        &lt;!-- Additional dependencies specific to this plugin --&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;com.squareup.okhttp3&lt;/groupId&gt;
+            &lt;artifactId&gt;okhttp&lt;/artifactId&gt;
+            &lt;scope&gt;provided&lt;/scope&gt;
+        &lt;/dependency&gt;
+    &lt;/dependencies&gt;
+&lt;/project&gt;</code></pre>
+
+<h3>parent POM 自动执行的构建步骤</h3>
+<p>继承 <code>editor-plugin-parent</code> 后，Maven 构建会自动执行以下步骤：</p>
+<table>
+<thead><tr><th>阶段</th><th>步骤</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><code>generate-resources</code></td><td>前端构建</td><td>检测 <code>web-src/</code> 目录是否存在，如果存在则执行 <code>npm install</code> 和 <code>npm run build</code>。可通过 <code>plugin.skip.frontend-build=true</code> 跳过。</td></tr>
+<tr><td><code>process-resources</code></td><td>生成 plugin.properties</td><td>从 <code>pom.xml</code> 的 <code>&lt;properties&gt;</code> 中读取插件属性，自动生成 <code>META-INF/plugin.properties</code> 文件。</td></tr>
+<tr><td><code>process-resources</code></td><td>复制 web 资源</td><td>将 <code>${project.basedir}/web/</code> 目录中的 JS、CSS、JSON、HTML、SVG、PNG 文件复制到 <code>${project.build.outputDirectory}/web/</code>，打包进 JAR。</td></tr>
+<tr><td><code>package</code></td><td>打包 JAR</td><td>使用 <code>maven-jar-plugin</code> 打包，包含 <code>.class</code> 文件、<code>web/</code> 资源和 <code>META-INF/</code>。JAR manifest 中添加 <code>Plugin-Id</code> 和 <code>Plugin-Version</code> 条目。</td></tr>
+<tr><td><code>package</code></td><td>复制依赖到 lib/</td><td>使用 <code>maven-dependency-plugin</code> 将 runtime scope 的依赖复制到 <code>target/lib/</code>。provided scope 的依赖不会复制（宿主已提供）。</td></tr>
+</tbody>
+</table>
+
+<h2>构建命令</h2>
+<p>完整的构建流程包含三个步骤：</p>
+
+<h3>步骤 1：构建前端</h3>
+<pre><code># 进入前端源码目录
+cd plugins/my-plugin/web-src
+
+# 安装依赖
+npm install
+
+# 执行 Vite 构建（输出到 ../web/ 目录）
+npm run build</code></pre>
+<p>构建完成后，<code>web/</code> 目录会包含以下文件：</p>
+<ul>
+<li><code>index.js</code>：IIFE 格式的 JS bundle</li>
+<li><code>style.css</code>：提取的 CSS（如果使用了 Vue 组件或 CSS 导入）</li>
+<li><code>manifest.json</code>：从 <code>web-src/manifest.json</code> 复制而来</li>
+</ul>
+
+<div class="callout info">
+<div class="callout-title">[i] 开发模式</div>
+<p>可以使用 <code>npm run dev</code>（即 <code>vite build --watch</code>）进行开发模式构建，Vite 会监听文件变化并自动重新构建。这在开发调试时很有用。</p>
+</div>
+
+<h3>步骤 2：打包 JAR</h3>
+<pre><code># 进入插件根目录
+cd plugins/my-plugin
+
+# 执行 Maven 构建（parent POM 会自动执行前端构建）
+mvn clean package -DskipTests</code></pre>
+<p>如果已经手动执行了前端构建，可以通过 <code>plugin.skip.frontend-build=true</code> 跳过 Maven 的前端构建步骤：</p>
+<pre><code>mvn clean package -DskipTests -Dplugin.skip.frontend-build=true</code></pre>
+<p>构建完成后，JAR 文件位于 <code>target/my-plugin-plugin-1.0.0.jar</code>。</p>
+
+<h3>步骤 3：部署到后端</h3>
+<pre><code># 复制 JAR 到后端 plugins 目录
+cp plugins/my-plugin/target/my-plugin-plugin-1.0.0.jar code-editor-backend/plugins/</code></pre>
+
+<div class="callout success">
+<div class="callout-title">[ok] PluginWatcher 自动热加载</div>
+<p>后端的 <code>PluginWatcher</code> 会监控 <code>plugins/</code> 目录的文件变化。当新的 JAR 文件被复制到此目录时，PluginWatcher 会自动检测到变化并执行热加载流程：</p>
+<ul>
+<li>检测到新 JAR 文件或 JAR 文件内容变化</li>
+<li>卸载旧版本插件（如果存在）：调用 <code>PluginEntry.onStop()</code>、移除 Spring beans、移除 RequestMapping</li>
+<li>加载新版本插件：解析 plugin.properties、创建 PluginClassLoader、注册 Spring beans、调用 <code>PluginEntry.onStart()</code></li>
+<li>前端会在下次刷新页面时获取最新的插件列表和 manifest</li>
+</ul>
+<p>因此，部署插件只需要将 JAR 复制到 <code>plugins/</code> 目录，无需重启后端服务。</p>
+</div>
+
+<h2>构建产物结构</h2>
+<p>打包后的 JAR 文件内部结构：</p>
+<pre><code>my-plugin-plugin-1.0.0.jar
+├── META-INF/
+│   ├── MANIFEST.MF                      # JAR 清单（含 Plugin-Id 和 Plugin-Version）
+│   └── plugin.properties                # 插件元数据
+├── com/
+│   └── editor/
+│       └── extensions/
+│           └── my/                      # Java 类文件（混合插件）
+│               ├── MyPluginEntry.class
+│               ├── controller/
+│               │   └── MyController.class
+│               ├── service/
+│               │   └── MyService.class
+│               └── mapper/
+│                   └── MyMapper.class
+└── web/                                 # 前端构建产物
+    ├── index.js                         # IIFE 格式 JS bundle
+    ├── style.css                        # 提取的 CSS
+    └── manifest.json                    # 前端清单文件</code></pre>
+
+<p>纯前端插件的 JAR 结构（没有 Java 类文件）：</p>
+<pre><code>my-plugin-plugin-1.0.0.jar
+├── META-INF/
+│   ├── MANIFEST.MF
+│   └── plugin.properties
+└── web/
+    ├── index.js
+    ├── style.css
+    └── manifest.json</code></pre>
+
+<h2>常见构建问题</h2>
+
+<div class="callout warning">
+<div class="callout-title">前端构建失败</div>
+<ul>
+<li>确保 <code>web-src/package.json</code> 中包含 <code>"build": "vite build"</code> 脚本</li>
+<li>确保 <code>web-src/node_modules/</code> 已安装（执行 <code>npm install</code>）</li>
+<li>确保 <code>vite.config.js</code> 中 <code>outDir</code> 指向 <code>../web</code> 目录</li>
+<li>如果使用 Vue 组件，确保安装了 <code>@vitejs/plugin-vue2</code> 和 <code>vue</code> 依赖</li>
+<li>Windows 系统下 Maven 会使用 <code>cmd /c npm install</code> 和 <code>cmd /c npm run build</code> 执行前端构建</li>
+</ul>
+</div>
+
+<div class="callout warning">
+<div class="callout-title">JAR 中缺少 web 资源</div>
+<ul>
+<li>确保前端构建已完成，<code>web/</code> 目录中有 <code>index.js</code> 和 <code>manifest.json</code></li>
+<li>确保 <code>plugin.skip.frontend-build</code> 未设为 <code>true</code>（除非已手动构建前端）</li>
+<li>检查 <code>maven-resources-plugin</code> 的 <code>copy-web-assets</code> 配置是否正确</li>
+<li>确保 <code>web/</code> 目录中的文件扩展名在 includes 列表中（js、css、json、html、svg、png、md）</li>
+</ul>
+</div>
+
+<div class="callout warning">
+<div class="callout-title">插件加载后前端不显示</div>
+<ul>
+<li>检查浏览器控制台是否有 JS 加载错误</li>
+<li>确认 <code>window.__pluginExports</code> 导出对象格式正确（驼峰命名，不是下划线）</li>
+<li>确认 <code>manifest.json</code> 中的 <code>id</code> 与 <code>plugin.properties</code> 中的 <code>plugin.id</code> 一致</li>
+<li>确认 <code>manifest.json</code> 中的 commands 使用 <code>command</code> 字段（不是 <code>id</code>）</li>
+<li>刷新页面后前端才会重新加载插件列表</li>
+</ul>
+</div>
+
+</article>
+</main>
+<script src="../js/main.js"></script>
+</body>
+</html>

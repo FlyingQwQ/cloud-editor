@@ -1,0 +1,11 @@
+{
+  "id": "test-plugin",
+  "name": "Test Plugin",
+  "version": "1.0.0",
+  "description": "测试插件 - 展示所有扩展API功能",
+  "author": "Test Author",
+  "activationEvents": ["*"],
+  "contributes": {},
+  "entry": "index.js",
+  "icon": "default"
+}

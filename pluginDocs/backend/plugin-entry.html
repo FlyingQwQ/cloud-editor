@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PluginEntry 接口 — Java 后端</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="logo">Code<span>Editor</span> Plugin Docs</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../guide/overview.html">开发指南</a>
+      <a href="../api/commands.html">API 参考</a>
+      <a href="../faq/common-issues.html">常见问题</a>
+    </nav>
+  </header>
+  <aside class="sidebar">
+    <div class="category">快速开始</div>
+    <div class="category-items">
+      <a href="../index.html">首页</a>
+    </div>
+    <div class="category">开发指南</div>
+    <div class="category-items">
+      <a href="../guide/overview.html">概述与生命周期</a>
+      <a href="../guide/project-structure.html">项目结构</a>
+      <a href="../guide/manifest.html">manifest.json 清单</a>
+      <a href="../guide/plugin-properties.html">plugin.properties</a>
+      <a href="../guide/build-deploy.html">构建与部署</a>
+    </div>
+    <div class="category">前端 API</div>
+    <div class="category-items">
+      <a href="../api/entry-pattern.html">入口文件模式</a>
+      <a href="../api/context.html">context 对象</a>
+      <a href="../api/commands.html">api.commands</a>
+      <a href="../api/window.html">api.window</a>
+      <a href="../api/workspace.html">api.workspace</a>
+      <a href="../api/editor.html">api.editor</a>
+      <a href="../api/languages.html">api.languages</a>
+      <a href="../api/menus.html">api.menus</a>
+      <a href="../api/views.html">api.views</a>
+      <a href="../api/panels.html">api.panels</a>
+      <a href="../api/keybindings.html">api.keybindings</a>
+      <a href="../api/notifications.html">api.notifications</a>
+      <a href="../api/components.html">api.components</a>
+      <a href="../api/themes.html">api.themes</a>
+      <a href="../api/auth.html">api.auth</a>
+      <a href="../api/webviews.html">api.webviews</a>
+      <a href="../api/terminal.html">api.terminal</a>
+      <a href="../api/event-bus.html">api._eventBus</a>
+      <a href="../api/sandbox.html">window.__pluginSandbox</a>
+    </div>
+    <div class="category">Webview 开发</div>
+    <div class="category-items">
+      <a href="../webview/iframe-mode.html">iframe 隔离模式</a>
+      <a href="../webview/vue-mode.html">原生 Vue 组件模式</a>
+      <a href="../webview/editor-panel.html">编辑器区域面板</a>
+    </div>
+    <div class="category">Java 后端</div>
+    <div class="category-items">
+      <a href="plugin-entry.html">PluginEntry 接口</a>
+      <a href="rest-controller.html">REST 控制器</a>
+      <a href="plugin-management-api.html">插件管理 API</a>
+    </div>
+    <div class="category">枚举与常量</div>
+    <div class="category-items">
+      <a href="../enums/completion-item-kind.html">CompletionItemKind</a>
+      <a href="../enums/diagnostic-severity.html">DiagnosticSeverity</a>
+      <a href="../enums/symbol-kind.html">SymbolKind</a>
+      <a href="../enums/panel-location.html">PanelLocation</a>
+      <a href="../enums/status-bar-position.html">StatusBarPosition</a>
+    </div>
+    <div class="category">常见问题</div>
+    <div class="category-items">
+      <a href="../faq/common-issues.html">常见问题汇总</a>
+    </div>
+  </aside>
+  <main class="content-area">
+    <article>
+      <h1>PluginEntry 接口</h1>
+      <p><code>PluginEntry</code> 是 Java 后端插件的核心入口接口。每个包含 Java 后端代码的插件 JAR 都必须提供一个实现此接口的类，并在 <code>plugin.properties</code> 中通过 <code>plugin.main-class</code> 声明。</p>
+
+      <h2>接口定义</h2>
+      <pre><code>package com.editor.plugin;
+
+/**
+ * Plugin entry point interface.
+ * Every plugin JAR must contain a class implementing this interface,
+ * declared as plugin.main-class in META-INF/plugin.properties.
+ */
+public interface PluginEntry {
+
+    /**
+     * Called when the plugin is started.
+     * Register services, controllers, and perform initialization here.
+     *
+     * @param context PluginContext providing access to shared services
+     */
+    void onStart(PluginContext context);
+
+    /**
+     * Called when the plugin is stopped.
+     * Clean up resources, close connections, and perform shutdown here.
+     *
+     * @param context PluginContext providing access to shared services
+     */
+    void onStop(PluginContext context);
+}
+</code></pre>
+
+      <h2>PluginContext 完整方法</h2>
+      <p><code>PluginContext</code> 在 <code>onStart</code> 和 <code>onStop</code> 回调中提供，包含插件运行时所需的全部上下文信息。</p>
+
+      <table>
+        <thead>
+          <tr><th>方法</th><th>返回类型</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>getPluginId()</code></td><td><code>String</code></td><td>获取插件的唯一标识符，与 <code>plugin.properties</code> 中的 <code>plugin.id</code> 一致</td></tr>
+          <tr><td><code>getPluginPath()</code></td><td><code>Path</code></td><td>获取插件 JAR 文件的路径</td></tr>
+          <tr><td><code>getDataPath()</code></td><td><code>Path</code></td><td>获取插件的独立数据目录，路径为 <code>./data/plugins/{pluginId}/</code>，插件可在此目录下存储持久化数据</td></tr>
+          <tr><td><code>getApplicationContext()</code></td><td><code>ApplicationContext</code></td><td>获取 Spring ApplicationContext，用于查找共享 Bean。注意：插件不应通过此方法注册 Bean，Bean 注册由 PluginManager 处理</td></tr>
+          <tr><td><code>getDataSource()</code></td><td><code>DataSource</code></td><td>获取插件的独立 SQLite 数据源，数据库文件位于 <code>./data/plugins/{pluginId}/plugin.db</code></td></tr>
+          <tr><td><code>log(String message)</code></td><td><code>void</code></td><td>记录 INFO 级别日志，自动添加插件 ID 前缀，格式：<code>[pluginId] message</code></td></tr>
+          <tr><td><code>logWarning(String message)</code></td><td><code>void</code></td><td>记录 WARNING 级别日志，自动添加插件 ID 前缀</td></tr>
+          <tr><td><code>logError(String message)</code></td><td><code>void</code></td><td>记录 SEVERE 级别日志，自动添加插件 ID 前缀</td></tr>
+        </tbody>
+      </table>
+
+      <h2>完整 Java 代码示例</h2>
+      <pre><code>package com.editor.extensions.my;
+
+import com.editor.plugin.PluginEntry;
+import com.editor.plugin.PluginContext;
+import org.springframework.context.ApplicationContext;
+
+import javax.sql.DataSource;
+import java.sql.Connection;
+import java.sql.Statement;
+import java.nio.file.Path;
+
+public class MyPluginEntry implements PluginEntry {
+
+    private PluginContext context;
+
+    @Override
+    public void onStart(PluginContext context) {
+        this.context = context;
+
+        // 1. 获取插件基本信息
+        String pluginId = context.getPluginId();        // "my-plugin"
+        Path jarPath = context.getPluginPath();         // /path/to/my-plugin-plugin-1.0.0.jar
+        Path dataPath = context.getDataPath();          // ./data/plugins/my-plugin/
+
+        context.log("Plugin starting: " + pluginId);
+        context.log("JAR path: " + jarPath);
+        context.log("Data path: " + dataPath);
+
+        // 2. 使用 Spring ApplicationContext 查找共享 Bean
+        ApplicationContext appContext = context.getApplicationContext();
+        // MyService sharedService = appContext.getBean(MyService.class);
+
+        // 3. 使用独立数据源初始化数据库
+        DataSource dataSource = context.getDataSource();
+        try (Connection conn = dataSource.getConnection();
+             Statement stmt = conn.createStatement()) {
+            stmt.execute(
+                "CREATE TABLE IF NOT EXISTS items (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "name TEXT NOT NULL, " +
+                "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)"
+            );
+            context.log("Database initialized successfully");
+        } catch (Exception e) {
+            context.logError("Failed to initialize database: " + e.getMessage());
+        }
+
+        // 4. 记录日志
+        context.log("Plugin started successfully");
+        context.logWarning("This is a warning example");
+        // context.logError("This is an error example");
+    }
+
+    @Override
+    public void onStop(PluginContext context) {
+        // 清理资源
+        context.log("Plugin stopping: " + context.getPluginId());
+
+        // 关闭自定义连接、清理缓存等
+        // DataSource 由 PluginManager 自动关闭，无需手动处理
+
+        context.log("Plugin stopped successfully");
+    }
+}
+</code></pre>
+
+      <h2>plugin.properties 配置</h2>
+      <pre><code>plugin.id=my-plugin
+plugin.name=My Plugin
+plugin.version=1.0.0
+plugin.description=My plugin description
+plugin.main-class=com.editor.extensions.my.MyPluginEntry
+plugin.api-version=1.0.0
+plugin.author=Author
+plugin.component-scan=com.editor.extensions.my
+plugin.auto-start=true
+</code></pre>
+
+      <h2>EmptyPluginEntry — 纯前端插件</h2>
+      <p>对于只提供前端资源、不需要 Java 后端代码的插件，可以使用 <code>EmptyPluginEntry</code> 作为 <code>plugin.main-class</code>，无需编写任何 Java 代码。</p>
+      <pre><code>package com.editor.plugin;
+
+/**
+ * Empty plugin entry point for frontend-only plugins.
+ * Plugins that only provide frontend assets (no Java backend code)
+ * can use this class as their plugin.main-class.
+ */
+public class EmptyPluginEntry implements PluginEntry {
+
+    @Override
+    public void onStart(PluginContext context) {
+        context.log("Frontend-only plugin started (no backend components)");
+    }
+
+    @Override
+    public void onStop(PluginContext context) {
+        context.log("Frontend-only plugin stopped");
+    }
+}
+</code></pre>
+      <p>在 <code>plugin.properties</code> 中使用：</p>
+      <pre><code>plugin.main-class=com.editor.plugin.EmptyPluginEntry
+</code></pre>
+
+      <h2>插件生命周期</h2>
+      <table>
+        <thead>
+          <tr><th>阶段</th><th>状态</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>加载</td><td>LOADED</td><td>PluginManager 扫描 JAR，解析 plugin.properties，创建 PluginClassLoader</td></tr>
+          <tr><td>解析</td><td>RESOLVED</td><td>验证依赖是否满足</td></tr>
+          <tr><td>启动中</td><td>STARTING</td><td>创建 PluginContext，注册 Spring Bean，注册 RequestMapping</td></tr>
+          <tr><td>运行中</td><td>ACTIVE</td><td>调用 PluginEntry.onStart() 完成，插件正常运行</td></tr>
+          <tr><td>停止中</td><td>STOPPING</td><td>调用 PluginEntry.onStop()，注销 RequestMapping 和 Bean</td></tr>
+          <tr><td>已停止</td><td>RESOLVED</td><td>插件已停止，可重新启动</td></tr>
+          <tr><td>失败</td><td>FAILED</td><td>启动或停止过程中发生异常</td></tr>
+          <tr><td>已卸载</td><td>UNLOADED</td><td>ClassLoader 已关闭，插件已从注册表移除</td></tr>
+        </tbody>
+      </table>
+
+      <h2>注意事项</h2>
+      <div class="callout warning">
+        <div class="callout-title">注意事项</div>
+        <ul>
+          <li><strong>不要通过 ApplicationContext 注册 Bean</strong>：Bean 注册由 PluginManager 在 <code>startPlugin()</code> 中通过组件扫描完成，插件代码不应手动注册</li>
+          <li><strong>DataSource 是独立的</strong>：每个插件有自己的 SQLite 数据库（<code>plugin.db</code>），数据完全隔离</li>
+          <li><strong>DataSource 由框架管理</strong>：插件停止时 PluginManager 会自动关闭 DataSource，无需在 <code>onStop()</code> 中手动关闭</li>
+          <li><strong>onStop() 中的异常会被捕获</strong>：如果 <code>onStop()</code> 抛出异常，PluginManager 会记录警告日志但不会阻止停止流程</li>
+          <li><strong>component-scan 必须配置</strong>：如果插件包含 REST 控制器等 Spring 组件，必须在 <code>plugin.properties</code> 中配置 <code>plugin.component-scan</code></li>
+        </ul>
+      </div>
+
+    </article>
+  </main>
+  <script src="../js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>api.editor — OpenCode Plugin Docs</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="logo">Code<span>Editor</span> Plugin Docs</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../guide/overview.html">开发指南</a>
+      <a href="commands.html">API 参考</a>
+      <a href="../faq/common-issues.html">常见问题</a>
+    </nav>
+  </header>
+  <aside class="sidebar">
+    <div class="category">快速开始</div>
+    <div class="category-items">
+      <a href="../index.html">首页</a>
+    </div>
+    <div class="category">开发指南</div>
+    <div class="category-items">
+      <a href="../guide/overview.html">概述与生命周期</a>
+      <a href="../guide/project-structure.html">项目结构</a>
+      <a href="../guide/manifest.html">manifest.json 清单</a>
+      <a href="../guide/plugin-properties.html">plugin.properties</a>
+      <a href="../guide/build-deploy.html">构建与部署</a>
+    </div>
+    <div class="category">前端 API</div>
+    <div class="category-items">
+      <a href="entry-pattern.html">入口文件模式</a>
+      <a href="context.html">context 对象</a>
+      <a href="commands.html">api.commands</a>
+      <a href="window.html">api.window</a>
+      <a href="workspace.html">api.workspace</a>
+      <a href="editor.html">api.editor</a>
+      <a href="languages.html">api.languages</a>
+      <a href="menus.html">api.menus</a>
+      <a href="views.html">api.views</a>
+      <a href="panels.html">api.panels</a>
+      <a href="keybindings.html">api.keybindings</a>
+      <a href="notifications.html">api.notifications</a>
+      <a href="components.html">api.components</a>
+      <a href="themes.html">api.themes</a>
+      <a href="auth.html">api.auth</a>
+      <a href="webviews.html">api.webviews</a>
+      <a href="terminal.html">api.terminal</a>
+      <a href="event-bus.html">api._eventBus</a>
+      <a href="sandbox.html">window.__pluginSandbox</a>
+    </div>
+    <div class="category">Webview 开发</div>
+    <div class="category-items">
+      <a href="../webview/iframe-mode.html">iframe 隔离模式</a>
+      <a href="../webview/vue-mode.html">原生 Vue 组件模式</a>
+      <a href="../webview/editor-panel.html">编辑器区域面板</a>
+    </div>
+    <div class="category">Java 后端</div>
+    <div class="category-items">
+      <a href="../backend/plugin-entry.html">PluginEntry 接口</a>
+      <a href="../backend/rest-controller.html">REST 控制器</a>
+      <a href="../backend/plugin-management-api.html">插件管理 API</a>
+    </div>
+    <div class="category">枚举与常量</div>
+    <div class="category-items">
+      <a href="../enums/completion-item-kind.html">CompletionItemKind</a>
+      <a href="../enums/diagnostic-severity.html">DiagnosticSeverity</a>
+      <a href="../enums/symbol-kind.html">SymbolKind</a>
+      <a href="../enums/panel-location.html">PanelLocation</a>
+      <a href="../enums/status-bar-position.html">StatusBarPosition</a>
+    </div>
+    <div class="category">常见问题</div>
+    <div class="category-items">
+      <a href="../faq/common-issues.html">常见问题汇总</a>
+    </div>
+  </aside>
+  <main class="content-area">
+    <article>
+      <h1>api.editor</h1>
+      <p><code>api.editor</code> 提供编辑器实例的获取、打开、关闭和事件监听能力。与 <code>api.window</code> 侧重窗口级交互不同，<code>api.editor</code> 侧重编辑器文档级别的操作。</p>
+
+      <h2>getActiveEditor</h2>
+      <p>获取当前活动的编辑器实例。</p>
+
+      <div class="param-block">
+        <span class="param-name">getActiveEditor</span><span class="param-type">Function() -> { document: { path, content, language } } | null</span>
+      </div>
+
+      <h3>返回值</h3>
+      <p>返回当前活动编辑器对象，包含 <code>document</code> 属性。如果没有活动的编辑器，返回 <code>null</code>。</p>
+
+      <div class="param-block">
+        <span class="param-name">document.path</span><span class="param-type">String</span>
+        <div class="param-desc">当前文档的文件路径。</div>
+      </div>
+
+      <div class="param-block">
+        <span class="param-name">document.content</span><span class="param-type">String</span>
+        <div class="param-desc">当前文档的完整文本内容。</div>
+      </div>
+
+      <div class="param-block">
+        <span class="param-name">document.language</span><span class="param-type">String</span>
+        <div class="param-desc">当前文档的语言标识符，如 <code>'javascript'</code>、<code>'python'</code>、<code>'html'</code>。</div>
+      </div>
+
+      <h3>示例</h3>
+      <pre><code>// 获取当前编辑器
+const editor = api.editor.getActiveEditor();
+if (editor) {
+  console.log('文件路径:', editor.document.path);
+  console.log('文件语言:', editor.document.language);
+  console.log('内容长度:', editor.document.content.length);
+
+  // 根据语言执行不同逻辑
+  switch (editor.document.language) {
+    case 'javascript':
+      runJsLint(editor.document.content);
+      break;
+    case 'python':
+      runPythonLint(editor.document.content);
+      break;
+    default:
+      console.log('不支持的语言:', editor.document.language);
+  }
+} else {
+  console.log('没有活动的编辑器');
+}
+
+// 读取文件内容并分析
+const activeEditor = api.editor.getActiveEditor();
+if (activeEditor) {
+  const lines = activeEditor.document.content.split('\n');
+  console.log(`文件 ${activeEditor.document.path} 共 ${lines.length} 行`);
+}</code></pre>
+
+      <h2>openEditor</h2>
+      <p>打开指定路径的文件到编辑器中。</p>
+
+      <div class="param-block">
+        <span class="param-name">openEditor</span><span class="param-type">Function(path: String) -> Thenable&lt;void&gt;</span>
+      </div>
+
+      <h3>参数</h3>
+      <table>
+        <thead>
+          <tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>path</code></td><td>String</td><td>是</td><td>要打开的文件路径</td></tr>
+        </tbody>
+      </table>
+
+      <h3>返回值</h3>
+      <p>返回 Promise，在编辑器打开文件后 resolve。</p>
+
+      <h3>示例</h3>
+      <pre><code>// 打开指定文件
+await api.editor.openEditor('/path/to/file.js');
+
+// 打开工作区中的文件
+const root = api.workspace.rootPath;
+await api.editor.openEditor(`${root}/src/main.js`);
+
+// 在命令中打开文件
+api.commands.registerCommand('myPlugin.openConfig', async () => {
+  const root = api.workspace.rootPath;
+  if (root) {
+    await api.editor.openEditor(`${root}/.mypluginrc`);
+  } else {
+    api.window.showWarningMessage('请先打开工作区');
+  }
+});
+
+// 打开错误文件
+api.commands.registerCommand('myPlugin.goToError', async (filePath, line) => {
+  await api.editor.openEditor(filePath);
+  // 跳转到指定行（如果编辑器支持）
+  console.log(`已打开 ${filePath}，目标行: ${line}`);
+});</code></pre>
+
+      <h2>closeEditor</h2>
+      <p>关闭当前活动的编辑器。</p>
+
+      <div class="param-block">
+        <span class="param-name">closeEditor</span><span class="param-type">Function() -> void</span>
+      </div>
+
+      <h3>示例</h3>
+      <pre><code>// 关闭当前编辑器
+api.editor.closeEditor();
+
+// 关闭并保存
+api.commands.registerCommand('myPlugin.closeAndSave', async () => {
+  await api.workspace.saveAll();
+  api.editor.closeEditor();
+  api.window.showInformationMessage('文件已保存并关闭');
+});
+
+// 条件关闭
+api.commands.registerCommand('myPlugin.closeIfUnmodified', () => {
+  const editor = api.editor.getActiveEditor();
+  if (editor) {
+    // 检查是否需要保存
+    api.editor.closeEditor();
+  }
+});</code></pre>
+
+      <h2>getVisibleEditors</h2>
+      <p>获取所有可见的编辑器实例。</p>
+
+      <div class="param-block">
+        <span class="param-name">getVisibleEditors</span><span class="param-type">Function() -> Array&lt;{ document: { path, content, language } }&gt;</span>
+      </div>
+
+      <h3>返回值</h3>
+      <p>返回可见编辑器对象数组。每个对象结构与 <code>getActiveEditor()</code> 返回值相同，包含 <code>document</code> 属性（含 <code>path</code>、<code>content</code>、<code>language</code>）。</p>
+
+      <h3>示例</h3>
+      <pre><code>// 获取所有可见编辑器
+const editors = api.editor.getVisibleEditors();
+console.log('可见编辑器数量:', editors.length);
+
+// 遍历所有可见编辑器
+editors.forEach((editor, index) => {
+  console.log(`编辑器 ${index + 1}:`);
+  console.log(`  路径: ${editor.document.path}`);
+  console.log(`  语言: ${editor.document.language}`);
+  console.log(`  内容长度: ${editor.document.content.length}`);
+});
+
+// 检查特定文件是否已打开
+const targetPath = '/path/to/target.js';
+const isOpen = editors.some(e => e.document.path === targetPath);
+if (!isOpen) {
+  await api.editor.openEditor(targetPath);
+}
+
+// 对所有可见编辑器执行操作
+api.commands.registerCommand('myPlugin.formatAll', () => {
+  const visibleEditors = api.editor.getVisibleEditors();
+  visibleEditors.forEach(editor => {
+    if (editor.document.language === 'javascript') {
+      formatJsFile(editor.document.path, editor.document.content);
+    }
+  });
+});</code></pre>
+
+      <h2>onDidChangeActiveEditor</h2>
+      <p>监听活动编辑器切换事件。</p>
+
+      <div class="param-block">
+        <span class="param-name">onDidChangeActiveEditor</span><span class="param-type">Function(callback) -> Disposable</span>
+      </div>
+
+      <h3>回调参数</h3>
+      <p>回调函数接收新活动的编辑器对象（结构与 <code>getActiveEditor()</code> 返回值相同），如果没有活动编辑器则为 <code>null</code>。</p>
+
+      <h3>返回值</h3>
+      <p>返回 <code>Disposable</code> 对象。</p>
+
+      <h3>示例</h3>
+      <pre><code>function activate(context, api) {
+  // 监听编辑器切换
+  const disposable = api.editor.onDidChangeActiveEditor(editor => {
+    if (editor) {
+      console.log('切换到编辑器:', editor.document.path);
+      console.log('文件语言:', editor.document.language);
+
+      // 更新状态栏显示当前文件信息
+      statusItem.text = `$(file) ${editor.document.path}`;
+      statusItem.tooltip = `${editor.document.language} - ${editor.document.content.length} chars`;
+
+      // 根据语言激活不同功能
+      if (editor.document.language === 'javascript') {
+        enableJsFeatures();
+      } else {
+        disableJsFeatures();
+      }
+    } else {
+      console.log('没有活动的编辑器');
+      statusItem.text = '$(file) No file open';
+    }
+  });
+  context.subscriptions.add(disposable);
+}</code></pre>
+
+      <h2>onDidChangeTextDocument</h2>
+      <p>监听编辑器中文档内容变化事件。</p>
+
+      <div class="param-block">
+        <span class="param-name">onDidChangeTextDocument</span><span class="param-type">Function(callback) -> Disposable</span>
+      </div>
+
+      <h3>回调参数</h3>
+      <p>回调函数接收事件对象，包含变化的文档信息。</p>
+
+      <h3>返回值</h3>
+      <p>返回 <code>Disposable</code> 对象。</p>
+
+      <h3>示例</h3>
+      <pre><code>function activate(context, api) {
+  // 监听文档内容变化
+  const disposable = api.editor.onDidChangeTextDocument(event => {
+    console.log('文档内容变化:', event);
+
+    // 获取变化后的完整内容
+    const editor = api.editor.getActiveEditor();
+    if (editor) {
+      console.log('变化后内容长度:', editor.document.content.length);
+    }
+
+    // 实时 lint
+    if (editor && editor.document.language === 'javascript') {
+      const diagnostics = lintJs(editor.document.content);
+      api.languages.setDiagnostics(editor.document.path, diagnostics);
+    }
+  });
+  context.subscriptions.add(disposable);
+
+  // 防抖处理：避免频繁触发
+  let debounceTimer = null;
+  const lintDisposable = api.editor.onDidChangeTextDocument(event => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      const editor = api.editor.getActiveEditor();
+      if (editor) {
+        console.log('执行 lint:', editor.document.path);
+        runLint(editor.document.path, editor.document.content);
+      }
+    }, 500);
+  });
+  context.subscriptions.add(lintDisposable);
+}</code></pre>
+
+      <h2>完整使用示例</h2>
+      <pre><code>function activate(context, api) {
+  // 1. 获取当前编辑器信息
+  const currentEditor = api.editor.getActiveEditor();
+  if (currentEditor) {
+    console.log('当前文件:', currentEditor.document.path);
+    console.log('语言:', currentEditor.document.language);
+  }
+
+  // 2. 注册命令：在编辑器中操作
+  api.commands.registerCommand(
+    'myPlugin.copyPath',
+    () => {
+      const editor = api.editor.getActiveEditor();
+      if (editor) {
+        navigator.clipboard.writeText(editor.document.path);
+        api.window.showInformationMessage(`已复制: ${editor.document.path}`);
+      } else {
+        api.window.showWarningMessage('没有活动的编辑器');
+      }
+    },
+    { title: 'Copy File Path', category: 'My Plugin' }
+  );
+
+  // 3. 注册命令：打开相关文件
+  api.commands.registerCommand(
+    'myPlugin.openRelated',
+    async () => {
+      const editor = api.editor.getActiveEditor();
+      if (!editor) return;
+
+      const path = editor.document.path;
+      // .js -> .test.js
+      const testPath = path.replace(/\.js$/, '.test.js');
+      await api.editor.openEditor(testPath);
+    },
+    { title: 'Open Related Test File', category: 'My Plugin' }
+  );
+
+  // 4. 监听编辑器切换
+  context.subscriptions.add(
+    api.editor.onDidChangeActiveEditor(editor => {
+      if (editor) {
+        console.log('编辑器切换:', editor.document.path);
+      }
+    })
+  );
+
+  // 5. 监听文档变化（带防抖）
+  let lintTimer = null;
+  context.subscriptions.add(
+    api.editor.onDidChangeTextDocument(event => {
+      clearTimeout(lintTimer);
+      lintTimer = setTimeout(() => {
+        const editor = api.editor.getActiveEditor();
+        if (editor && editor.document.language === 'javascript') {
+          runLint(editor.document.path, editor.document.content);
+        }
+      }, 300);
+    })
+  );
+
+  // 6. 关闭编辑器命令
+  api.commands.registerCommand(
+    'myPlugin.closeOthers',
+    () => {
+      const active = api.editor.getActiveEditor();
+      const visible = api.editor.getVisibleEditors();
+      // 关闭除当前编辑器外的其他编辑器
+      visible.forEach(editor => {
+        if (active && editor.document.path !== active.document.path) {
+          // 标记需要关闭
+          console.log('需要关闭:', editor.document.path);
+        }
+      });
+    },
+    { title: 'Close Other Editors', category: 'My Plugin' }
+  );
+}
+
+window.__pluginExports = { activate, contributes: {} };</code></pre>
+
+      <h2>方法汇总</h2>
+      <table>
+        <thead>
+          <tr><th>方法</th><th>返回类型</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>getActiveEditor()</code></td><td>{ document: { path, content, language } } | null</td><td>获取当前活动编辑器</td></tr>
+          <tr><td><code>openEditor(path)</code></td><td>Thenable&lt;void&gt;</td><td>打开指定文件</td></tr>
+          <tr><td><code>closeEditor()</code></td><td>void</td><td>关闭当前编辑器</td></tr>
+          <tr><td><code>getVisibleEditors()</code></td><td>Array&lt;Object&gt;</td><td>获取所有可见编辑器</td></tr>
+          <tr><td><code>onDidChangeActiveEditor(callback)</code></td><td>Disposable</td><td>监听活动编辑器切换</td></tr>
+          <tr><td><code>onDidChangeTextDocument(callback)</code></td><td>Disposable</td><td>监听文档内容变化</td></tr>
+        </tbody>
+      </table>
+    </article>
+  </main>
+  <script src="../js/main.js"></script>
+</body>
+</html>

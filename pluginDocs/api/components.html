@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>api.components — OpenCode Plugin Docs</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="logo">Code<span>Editor</span> Plugin Docs</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../guide/overview.html">开发指南</a>
+      <a href="commands.html">API 参考</a>
+      <a href="../faq/common-issues.html">常见问题</a>
+    </nav>
+  </header>
+  <aside class="sidebar">
+    <div class="category">快速开始</div>
+    <div class="category-items">
+      <a href="../index.html">首页</a>
+    </div>
+    <div class="category">开发指南</div>
+    <div class="category-items">
+      <a href="../guide/overview.html">概述与生命周期</a>
+      <a href="../guide/project-structure.html">项目结构</a>
+      <a href="../guide/manifest.html">manifest.json 清单</a>
+      <a href="../guide/plugin-properties.html">plugin.properties</a>
+      <a href="../guide/build-deploy.html">构建与部署</a>
+    </div>
+    <div class="category">前端 API</div>
+    <div class="category-items">
+      <a href="entry-pattern.html">入口文件模式</a>
+      <a href="context.html">context 对象</a>
+      <a href="commands.html">api.commands</a>
+      <a href="window.html">api.window</a>
+      <a href="workspace.html">api.workspace</a>
+      <a href="editor.html">api.editor</a>
+      <a href="languages.html">api.languages</a>
+      <a href="menus.html">api.menus</a>
+      <a href="views.html">api.views</a>
+      <a href="panels.html">api.panels</a>
+      <a href="keybindings.html">api.keybindings</a>
+      <a href="notifications.html">api.notifications</a>
+      <a href="components.html" class="active">api.components</a>
+      <a href="themes.html">api.themes</a>
+      <a href="auth.html">api.auth</a>
+      <a href="webviews.html">api.webviews</a>
+      <a href="terminal.html">api.terminal</a>
+      <a href="event-bus.html">api._eventBus</a>
+      <a href="sandbox.html">window.__pluginSandbox</a>
+    </div>
+    <div class="category">Webview 开发</div>
+    <div class="category-items">
+      <a href="../webview/iframe-mode.html">iframe 隔离模式</a>
+      <a href="../webview/vue-mode.html">原生 Vue 组件模式</a>
+      <a href="../webview/editor-panel.html">编辑器区域面板</a>
+    </div>
+    <div class="category">Java 后端</div>
+    <div class="category-items">
+      <a href="../backend/plugin-entry.html">PluginEntry 接口</a>
+      <a href="../backend/rest-controller.html">REST 控制器</a>
+      <a href="../backend/plugin-management-api.html">插件管理 API</a>
+    </div>
+    <div class="category">枚举与常量</div>
+    <div class="category-items">
+      <a href="../enums/completion-item-kind.html">CompletionItemKind</a>
+      <a href="../enums/diagnostic-severity.html">DiagnosticSeverity</a>
+      <a href="../enums/symbol-kind.html">SymbolKind</a>
+      <a href="../enums/panel-location.html">PanelLocation</a>
+      <a href="../enums/status-bar-position.html">StatusBarPosition</a>
+    </div>
+    <div class="category">常见问题</div>
+    <div class="category-items">
+      <a href="../faq/common-issues.html">常见问题汇总</a>
+    </div>
+  </aside>
+  <main class="content-area">
+    <article>
+      <h1>api.components</h1>
+      <p><code>api.components</code> 提供全局组件注册与管理接口，用于注册可复用的 Vue 组件，供面板（panels）和视图（views）通过组件名称引用。</p>
+
+      <h2>register</h2>
+      <p>注册一个全局 Vue 组件。</p>
+
+      <div class="param-block">
+        <span class="param-name">register</span><span class="param-type">(id: string, component: VueComponent) -> Disposable</span>
+      </div>
+
+      <h3>参数</h3>
+      <div class="param-block">
+        <span class="param-name">id</span><span class="param-type">String</span>
+        <div class="param-desc">组件的唯一标识符。建议使用插件名前缀避免冲突，如 <code>'myPlugin.DataTable'</code>。此 ID 可在 <code>api.panels.registerPanel()</code> 的 <code>component</code> 字段中作为字符串引用。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">component</span><span class="param-type">VueComponent</span>
+        <div class="param-desc">Vue 组件定义对象，包含 <code>template</code>、<code>data</code>、<code>props</code>、<code>methods</code>、<code>computed</code> 等标准 Vue 组件选项。</div>
+      </div>
+
+      <h3>返回值</h3>
+      <div class="param-block">
+        <span class="param-name">返回</span><span class="param-type">Disposable</span>
+        <div class="param-desc">可释放对象，调用 <code>dispose()</code> 可注销组件。</div>
+      </div>
+
+      <pre><code>function activate(context, api) {
+  // 注册一个可复用的数据表格组件
+  const tableDisposable = api.components.register('myPlugin.DataTable', {
+    template: `
+      &lt;div class="data-table"&gt;
+        &lt;table&gt;
+          &lt;thead&gt;
+            &lt;tr&gt;
+              &lt;th v-for="col in columns" :key="col.key"&gt;{{ col.label }}&lt;/th&gt;
+            &lt;/tr&gt;
+          &lt;/thead&gt;
+          &lt;tbody&gt;
+            &lt;tr v-for="(row, index) in rows" :key="index" @click="$emit('row-click', row)"&gt;
+              &lt;td v-for="col in columns" :key="col.key"&gt;{{ row[col.key] }}&lt;/td&gt;
+            &lt;/tr&gt;
+          &lt;/tbody&gt;
+        &lt;/table&gt;
+      &lt;/div&gt;
+    `,
+    props: {
+      columns: { type: Array, default: () => [] },
+      rows: { type: Array, default: () => [] }
+    }
+  });
+  context.subscriptions.add(tableDisposable);
+
+  // 注册一个状态指示器组件
+  const statusDisposable = api.components.register('myPlugin.StatusIndicator', {
+    template: `
+      &lt;div class="status-indicator" :class="statusClass"&gt;
+        &lt;span class="status-dot"&gt;&lt;/span&gt;
+        &lt;span class="status-text"&gt;{{ text }}&lt;/span&gt;
+      &lt;/div&gt;
+    `,
+    props: {
+      status: { type: String, default: 'idle' },
+      text: { type: String, default: '就绪' }
+    },
+    computed: {
+      statusClass() {
+        return `status-${this.status}`;
+      }
+    }
+  });
+  context.subscriptions.add(statusDisposable);
+}</code></pre>
+
+      <h2>get</h2>
+      <p>根据 ID 获取已注册的 Vue 组件。</p>
+
+      <div class="param-block">
+        <span class="param-name">get</span><span class="param-type">(id: string) -> VueComponent | undefined</span>
+      </div>
+
+      <h3>参数</h3>
+      <div class="param-block">
+        <span class="param-name">id</span><span class="param-type">String</span>
+        <div class="param-desc">组件的唯一标识符。</div>
+      </div>
+
+      <h3>返回值</h3>
+      <div class="param-block">
+        <span class="param-name">返回</span><span class="param-type">VueComponent | undefined</span>
+        <div class="param-desc">如果找到则返回 Vue 组件对象，否则返回 <code>undefined</code>。</div>
+      </div>
+
+      <pre><code>function activate(context, api) {
+  // 获取已注册的组件
+  const DataTable = api.components.get('myPlugin.DataTable');
+  if (DataTable) {
+    console.log('DataTable 组件已注册');
+  }
+
+  // 检查组件是否存在后再使用
+  const StatusIndicator = api.components.get('myPlugin.StatusIndicator');
+  if (!StatusIndicator) {
+    api.components.register('myPlugin.StatusIndicator', {
+      template: '&lt;span&gt;状态指示器&lt;/span&gt;'
+    });
+  }
+}</code></pre>
+
+      <h2>has</h2>
+      <p>检查指定 ID 的组件是否已注册。</p>
+
+      <div class="param-block">
+        <span class="param-name">has</span><span class="param-type">(id: string) -> boolean</span>
+      </div>
+
+      <h3>参数</h3>
+      <div class="param-block">
+        <span class="param-name">id</span><span class="param-type">String</span>
+        <div class="param-desc">组件的唯一标识符。</div>
+      </div>
+
+      <h3>返回值</h3>
+      <div class="param-block">
+        <span class="param-name">返回</span><span class="param-type">Boolean</span>
+        <div class="param-desc">如果组件已注册返回 <code>true</code>，否则返回 <code>false</code>。</div>
+      </div>
+
+      <pre><code>function activate(context, api) {
+  // 检查组件是否已注册
+  if (api.components.has('myPlugin.DataTable')) {
+    console.log('DataTable 组件已存在');
+  } else {
+    console.log('DataTable 组件未注册');
+  }
+
+  // 避免重复注册
+  if (!api.components.has('myPlugin.ChartView')) {
+    api.components.register('myPlugin.ChartView', {
+      template: '&lt;div class="chart"&gt;图表组件&lt;/div&gt;'
+    });
+  }
+}</code></pre>
+
+      <h2>在面板中使用注册的组件</h2>
+      <p>通过 <code>api.components.register()</code> 注册的组件可以在 <code>api.panels.registerPanel()</code> 中通过组件名称字符串引用。</p>
+
+      <pre><code>function activate(context, api) {
+  // 1. 注册组件
+  const chartDisposable = api.components.register('myPlugin.ChartPanel', {
+    template: `
+      &lt;div class="chart-panel"&gt;
+        &lt;div class="chart-header"&gt;
+          &lt;h3&gt;{{ title }}&lt;/h3&gt;
+          &lt;select v-model="chartType" @change="updateChart"&gt;
+            &lt;option value="bar"&gt;柱状图&lt;/option&gt;
+            &lt;option value="line"&gt;折线图&lt;/option&gt;
+            &lt;option value="pie"&gt;饼图&lt;/option&gt;
+          &lt;/select&gt;
+        &lt;/div&gt;
+        &lt;div class="chart-content"&gt;
+          &lt;div v-for="item in data" :key="item.label" class="chart-bar" :style="{ height: item.value + '%' }"&gt;
+            &lt;span class="bar-label"&gt;{{ item.label }}&lt;/span&gt;
+            &lt;span class="bar-value"&gt;{{ item.value }}&lt;/span&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    `,
+    props: {
+      title: { type: String, default: '数据图表' },
+      initialData: { type: Array, default: () => [] }
+    },
+    data() {
+      return {
+        chartType: 'bar',
+        data: this.initialData || [
+          { label: '一月', value: 65 },
+          { label: '二月', value: 45 },
+          { label: '三月', value: 80 },
+          { label: '四月', value: 55 }
+        ]
+      };
+    },
+    methods: {
+      updateChart() {
+        console.log('切换图表类型:', this.chartType);
+      }
+    }
+  });
+  context.subscriptions.add(chartDisposable);
+
+  // 2. 在面板中使用注册的组件名
+  const panel = api.panels.registerPanel({
+    id: 'myPlugin.chart',
+    title: '数据图表',
+    location: 'right',
+    component: 'myPlugin.ChartPanel',
+    icon: 'chart-icon',
+    order: 1,
+    visible: true,
+    canMaximize: true,
+    props: {
+      title: '项目统计',
+      initialData: [
+        { label: '已完成', value: 75 },
+        { label: '进行中', value: 40 },
+        { label: '待处理', value: 20 }
+      ]
+    }
+  });
+  context.subscriptions.add(panel);
+}</code></pre>
+
+      <h2>在视图中使用注册的组件</h2>
+      <p>注册的组件同样可以在 <code>api.views.registerView()</code> 中通过组件名称字符串引用。</p>
+
+      <pre><code>function activate(context, api) {
+  // 1. 注册一个文件浏览器组件
+  const fileBrowserDisposable = api.components.register('myPlugin.FileBrowser', {
+    template: `
+      &lt;div class="file-browser"&gt;
+        &lt;div class="browser-toolbar"&gt;
+          &lt;input v-model="filter" placeholder="过滤文件..." /&gt;
+          &lt;button @click="refresh"&gt;刷新&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;ul class="file-list"&gt;
+          &lt;li v-for="file in filteredFiles" :key="file.path"
+              :class="{ selected: selected === file.path }"
+              @click="select(file)"&gt;
+            &lt;span class="file-icon"&gt;{{ file.type === 'dir' ? 'D' : 'F' }}&lt;/span&gt;
+            &lt;span class="file-name"&gt;{{ file.name }}&lt;/span&gt;
+          &lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/div&gt;
+    `,
+    props: {
+      rootPath: { type: String, default: '/' }
+    },
+    data() {
+      return {
+        filter: '',
+        selected: null,
+        files: [
+          { name: 'src', path: '/src', type: 'dir' },
+          { name: 'index.js', path: '/src/index.js', type: 'file' },
+          { name: 'App.vue', path: '/src/App.vue', type: 'file' },
+          { name: 'package.json', path: '/package.json', type: 'file' }
+        ]
+      };
+    },
+    computed: {
+      filteredFiles() {
+        if (!this.filter) return this.files;
+        return this.files.filter(f =>
+          f.name.toLowerCase().includes(this.filter.toLowerCase())
+        );
+      }
+    },
+    methods: {
+      select(file) {
+        this.selected = file.path;
+        this.$emit('file-select', file);
+      },
+      refresh() {
+        console.log('刷新文件列表');
+      }
+    }
+  });
+  context.subscriptions.add(fileBrowserDisposable);
+
+  // 2. 在视图中使用注册的组件名
+  const view = api.views.registerView({
+    id: 'myPlugin.fileBrowser',
+    title: '文件浏览',
+    icon: 'folder-icon',
+    component: 'myPlugin.FileBrowser',
+    location: 'sidebar',
+    order: 1,
+    visible: true,
+    collapsed: false
+  });
+  context.subscriptions.add(view);
+}</code></pre>
+
+      <h2>完整示例：组件复用</h2>
+      <p>以下示例展示如何注册一个组件并在多个面板和视图中复用。</p>
+
+      <pre><code>function activate(context, api) {
+  // 注册一个通用的日志查看器组件
+  const logViewerDisposable = api.components.register('myPlugin.LogViewer', {
+    template: `
+      &lt;div class="log-viewer"&gt;
+        &lt;div class="log-toolbar"&gt;
+          &lt;select v-model="level"&gt;
+            &lt;option value="all"&gt;全部&lt;/option&gt;
+            &lt;option value="info"&gt;信息&lt;/option&gt;
+            &lt;option value="warn"&gt;警告&lt;/option&gt;
+            &lt;option value="error"&gt;错误&lt;/option&gt;
+          &lt;/select&gt;
+          &lt;button @click="clear"&gt;清除&lt;/button&gt;
+          &lt;button @click="exportLogs"&gt;导出&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;div class="log-content" ref="logContent"&gt;
+          &lt;div v-for="(log, i) in filteredLogs" :key="i" :class="'log-' + log.level"&gt;
+            &lt;span class="log-time"&gt;{{ log.time }}&lt;/span&gt;
+            &lt;span class="log-level"&gt;[{{ log.level.toUpperCase() }}]&lt;/span&gt;
+            &lt;span class="log-msg"&gt;{{ log.message }}&lt;/span&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    `,
+    props: {
+      source: { type: String, default: 'general' },
+      maxEntries: { type: Number, default: 1000 }
+    },
+    data() {
+      return {
+        level: 'all',
+        logs: []
+      };
+    },
+    computed: {
+      filteredLogs() {
+        if (this.level === 'all') return this.logs;
+        return this.logs.filter(l => l.level === this.level);
+      }
+    },
+    methods: {
+      addLog(level, message) {
+        const time = new Date().toLocaleTimeString();
+        this.logs.push({ time, level, message });
+        if (this.logs.length > this.maxEntries) {
+          this.logs.shift();
+        }
+        this.$nextTick(() => {
+          const el = this.$refs.logContent;
+          if (el) el.scrollTop = el.scrollHeight;
+        });
+      },
+      clear() {
+        this.logs = [];
+      },
+      exportLogs() {
+        const text = this.logs.map(l => `[${l.time}] [${l.level}] ${l.message}`).join('\n');
+        console.log('导出日志:', text);
+      }
+    },
+    mounted() {
+      this.addLog('info', `${this.source} 日志查看器已启动`);
+    }
+  });
+  context.subscriptions.add(logViewerDisposable);
+
+  // 在底部面板中使用（构建日志）
+  const buildPanel = api.panels.registerPanel({
+    id: 'myPlugin.buildLog',
+    title: '构建日志',
+    location: 'bottom',
+    component: 'myPlugin.LogViewer',
+    icon: 'build-icon',
+    order: 1,
+    visible: true,
+    canMaximize: true,
+    props: {
+      source: 'build',
+      maxEntries: 500
+    }
+  });
+  context.subscriptions.add(buildPanel);
+
+  // 在底部面板中使用（服务器日志）
+  const serverPanel = api.panels.registerPanel({
+    id: 'myPlugin.serverLog',
+    title: '服务器日志',
+    location: 'bottom',
+    component: 'myPlugin.LogViewer',
+    icon: 'server-icon',
+    order: 2,
+    visible: false,
+    canMaximize: true,
+    props: {
+      source: 'server',
+      maxEntries: 2000
+    }
+  });
+  context.subscriptions.add(serverPanel);
+
+  // 验证组件注册
+  console.log('LogViewer 已注册:', api.components.has('myPlugin.LogViewer'));
+  console.log('组件对象:', api.components.get('myPlugin.LogViewer'));
+}</code></pre>
+
+    </article>
+  </main>
+  <script src="../js/main.js"></script>
+</body>
+</html>

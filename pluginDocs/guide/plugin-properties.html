@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>plugin.properties 格式 — 云端插件开发文档</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header class="site-header">
+<div class="logo">Code<span>Editor</span> Plugin Docs</div>
+<nav>
+<a href="../index.html">首页</a>
+<a href="overview.html">开发指南</a>
+<a href="../api/commands.html">API 参考</a>
+<a href="../faq/common-issues.html">常见问题</a>
+</nav>
+</header>
+<aside class="sidebar">
+<div class="category">快速开始</div>
+<div class="category-items">
+<a href="../index.html">首页</a>
+</div>
+<div class="category">开发指南</div>
+<div class="category-items">
+<a href="overview.html">概述与生命周期</a>
+<a href="project-structure.html">项目结构</a>
+<a href="manifest.html">manifest.json 清单</a>
+<a href="plugin-properties.html" class="active">plugin.properties</a>
+<a href="build-deploy.html">构建与部署</a>
+</div>
+<div class="category">前端 API</div>
+<div class="category-items">
+<a href="../api/entry-pattern.html">入口文件模式</a>
+<a href="../api/context.html">context 对象</a>
+<a href="../api/commands.html">api.commands</a>
+<a href="../api/window.html">api.window</a>
+<a href="../api/workspace.html">api.workspace</a>
+<a href="../api/editor.html">api.editor</a>
+<a href="../api/languages.html">api.languages</a>
+<a href="../api/menus.html">api.menus</a>
+<a href="../api/views.html">api.views</a>
+<a href="../api/panels.html">api.panels</a>
+<a href="../api/keybindings.html">api.keybindings</a>
+<a href="../api/notifications.html">api.notifications</a>
+<a href="../api/components.html">api.components</a>
+<a href="../api/themes.html">api.themes</a>
+<a href="../api/auth.html">api.auth</a>
+<a href="../api/webviews.html">api.webviews</a>
+<a href="../api/terminal.html">api.terminal</a>
+<a href="../api/event-bus.html">api._eventBus</a>
+<a href="../api/sandbox.html">window.__pluginSandbox</a>
+</div>
+<div class="category">Webview 开发</div>
+<div class="category-items">
+<a href="../webview/iframe-mode.html">iframe 隔离模式</a>
+<a href="../webview/vue-mode.html">原生 Vue 组件模式</a>
+<a href="../webview/editor-panel.html">编辑器区域面板</a>
+</div>
+<div class="category">Java 后端</div>
+<div class="category-items">
+<a href="../backend/plugin-entry.html">PluginEntry 接口</a>
+<a href="../backend/rest-controller.html">REST 控制器</a>
+<a href="../backend/plugin-management-api.html">插件管理 API</a>
+</div>
+<div class="category">枚举与常量</div>
+<div class="category-items">
+<a href="../enums/completion-item-kind.html">CompletionItemKind</a>
+<a href="../enums/diagnostic-severity.html">DiagnosticSeverity</a>
+<a href="../enums/symbol-kind.html">SymbolKind</a>
+<a href="../enums/panel-location.html">PanelLocation</a>
+<a href="../enums/status-bar-position.html">StatusBarPosition</a>
+</div>
+<div class="category">常见问题</div>
+<div class="category-items">
+<a href="../faq/common-issues.html">常见问题汇总</a>
+</div>
+</aside>
+<main class="content-area">
+<article>
+<h1>plugin.properties 格式</h1>
+<p><code>plugin.properties</code> 是 Java 后端插件的元数据配置文件，位于 <code>src/main/resources/META-INF/plugin.properties</code>。PluginManager 在加载 JAR 时扫描此文件，读取插件 ID、入口类、依赖等信息。</p>
+
+<h2>完整示例</h2>
+<p>混合插件（Java + JS）的 plugin.properties：</p>
+<pre><code>plugin.id=my-plugin
+plugin.name=My Plugin
+plugin.version=1.0.0
+plugin.description=A plugin that provides custom features
+plugin.main-class=com.editor.extensions.my.MyPluginEntry
+plugin.api-version=1.0.0
+plugin.author=Author Name
+plugin.component-scan=com.editor.extensions.my
+plugin.mapper-scan=com.editor.extensions.my.mapper
+plugin.auto-start=true
+plugin.dependencies=common-utils,another-plugin</code></pre>
+
+<p>纯前端插件的 plugin.properties：</p>
+<pre><code>plugin.id=my-frontend-plugin
+plugin.name=My Frontend Plugin
+plugin.version=1.0.0
+plugin.description=A pure frontend plugin
+plugin.main-class=com.editor.plugin.EmptyPluginEntry
+plugin.api-version=1.0.0
+plugin.author=Author Name
+plugin.component-scan=
+plugin.mapper-scan=
+plugin.auto-start=true
+plugin.dependencies=</code></pre>
+
+<h2>属性列表</h2>
+<table>
+<thead><tr><th>属性</th><th>必需/可选</th><th>说明</th><th>示例值</th></tr></thead>
+<tbody>
+<tr><td><code>plugin.id</code></td><td>必需</td><td>插件唯一标识符。使用小写字母和连字符，如 <code>my-plugin</code>。必须与 <code>manifest.json</code> 中的 <code>id</code> 字段保持一致。PluginManager 使用此 ID 作为插件的唯一标识，用于注册、卸载、依赖解析等。JAR 文件名建议与此 ID 一致，如 <code>my-plugin-1.0.0.jar</code>。</td><td><code>my-plugin</code></td></tr>
+<tr><td><code>plugin.name</code></td><td>必需</td><td>插件显示名称。用于插件管理界面展示。可以包含空格和特殊字符。必须与 <code>manifest.json</code> 中的 <code>name</code> 字段保持一致。</td><td><code>My Plugin</code></td></tr>
+<tr><td><code>plugin.version</code></td><td>必需</td><td>插件版本号。遵循语义化版本格式 <code>major.minor.patch</code>。必须与 <code>manifest.json</code> 中的 <code>version</code> 字段保持一致。PluginManager 在热更新时会比较版本号决定是否需要重新加载。</td><td><code>1.0.0</code></td></tr>
+<tr><td><code>plugin.description</code></td><td>可选</td><td>插件功能描述。用于插件管理界面展示。可以包含多行文本，但建议保持简短。</td><td><code>A plugin that provides custom features</code></td></tr>
+<tr><td><code>plugin.main-class</code></td><td>必需</td><td>插件入口类的全限定名。混合插件指定自定义的 <code>PluginEntry</code> 实现类，如 <code>com.editor.extensions.my.MyPluginEntry</code>。纯前端插件使用 <code>com.editor.plugin.EmptyPluginEntry</code>，表示后端不做任何自定义操作。PluginManager 加载 JAR 后通过反射创建此类的实例，并调用 <code>onStart(PluginContext)</code> 方法。</td><td><code>com.editor.extensions.my.MyPluginEntry</code> 或 <code>com.editor.plugin.EmptyPluginEntry</code></td></tr>
+<tr><td><code>plugin.api-version</code></td><td>必需</td><td>插件 API 版本号。声明插件兼容的宿主 API 版本。PluginManager 在加载时会检查此版本是否与当前宿主版本兼容。当前版本为 <code>1.0.0</code>。</td><td><code>1.0.0</code></td></tr>
+<tr><td><code>plugin.author</code></td><td>可选</td><td>插件作者名称。用于插件管理界面展示。</td><td><code>Author Name</code></td></tr>
+<tr><td><code>plugin.component-scan</code></td><td>可选</td><td>Spring 组件扫描包路径。PluginManager 会将此包路径注册为 Spring 组件扫描的基础包，自动发现 <code>@Component</code>、<code>@Service</code>、<code>@RestController</code> 等注解的类。多个包路径用逗号分隔。混合插件必须指定包含控制器和服务类的包路径。纯前端插件留空。</td><td><code>com.editor.extensions.my</code></td></tr>
+<tr><td><code>plugin.mapper-scan</code></td><td>可选</td><td>MyBatis Mapper 扫描包路径。PluginManager 会将此包路径注册为 MyBatis Mapper 扫描的基础包，自动发现 Mapper 接口。插件使用独立的 SQLite 数据源（通过 <code>PluginContext.getDataSource()</code> 获取）。多个包路径用逗号分隔。混合插件如果使用数据库，必须指定 Mapper 接口所在的包路径。纯前端插件留空。</td><td><code>com.editor.extensions.my.mapper</code></td></tr>
+<tr><td><code>plugin.auto-start</code></td><td>可选</td><td>是否自动启动。设为 <code>true</code> 时，PluginManager 在应用启动后自动调用 <code>onStart()</code> 方法。设为 <code>false</code> 时，需要手动通过插件管理 API 触发启动。默认值为 <code>true</code>。</td><td><code>true</code></td></tr>
+<tr><td><code>plugin.dependencies</code></td><td>可选</td><td>插件依赖列表。声明此插件依赖的其他插件 ID，多个依赖用逗号分隔。PluginManager 在加载此插件前会先加载所有依赖插件。如果依赖插件不存在或未启动，此插件将加载失败。</td><td><code>common-utils,another-plugin</code></td></tr>
+</tbody>
+</table>
+
+<h2>属性生成方式</h2>
+<p><code>plugin.properties</code> 有两种生成方式：</p>
+
+<h3>方式一：parent POM 自动生成（推荐）</h3>
+<p>继承 <code>editor-plugin-parent</code> 后，在 <code>pom.xml</code> 的 <code>&lt;properties&gt;</code> 中声明插件属性，parent POM 的 <code>generate-plugin-properties</code> profile 会自动生成 <code>plugin.properties</code> 文件：</p>
+<pre><code>&lt;properties&gt;
+  &lt;plugin.id&gt;my-plugin&lt;/plugin.id&gt;
+  &lt;plugin.name&gt;My Plugin&lt;/plugin.name&gt;
+  &lt;plugin.version&gt;${project.version}&lt;/plugin.version&gt;
+  &lt;plugin.description&gt;A plugin that provides custom features&lt;/plugin.description&gt;
+  &lt;plugin.main-class&gt;com.editor.extensions.my.MyPluginEntry&lt;/plugin.main-class&gt;
+  &lt;plugin.api-version&gt;1.0.0&lt;/plugin.api-version&gt;
+  &lt;plugin.author&gt;Author Name&lt;/plugin.author&gt;
+  &lt;plugin.component-scan&gt;com.editor.extensions.my&lt;/plugin.component-scan&gt;
+  &lt;plugin.mapper-scan&gt;com.editor.extensions.my.mapper&lt;/plugin.mapper-scan&gt;
+  &lt;plugin.auto-start&gt;true&lt;/plugin.auto-start&gt;
+  &lt;plugin.dependencies&gt;&lt;/plugin.dependencies&gt;
+&lt;/properties&gt;</code></pre>
+<p>这种方式的优势是版本号可以引用 <code>${project.version}</code>，避免手动同步。parent POM 在 <code>process-resources</code> 阶段自动生成 <code>plugin.properties</code>，无需手动维护。</p>
+
+<h3>方式二：手动编写</h3>
+<p>直接在 <code>src/main/resources/META-INF/plugin.properties</code> 中编写属性。适合不需要 Maven 构建的场景。需要手动确保 <code>plugin.id</code>、<code>plugin.name</code>、<code>plugin.version</code> 与 <code>manifest.json</code> 保持一致。</p>
+
+<div class="callout info">
+<div class="callout-title">[i] EmptyPluginEntry 说明</div>
+<p>纯前端插件使用 <code>com.editor.plugin.EmptyPluginEntry</code> 作为 <code>plugin.main-class</code>。这是宿主提供的空实现类，<code>onStart()</code> 和 <code>onStop()</code> 方法均为空操作。PluginManager 仍然会加载 JAR 并创建此类的实例，但不会执行任何自定义后端逻辑。</p>
+<p>使用 <code>EmptyPluginEntry</code> 时：</p>
+<ul>
+<li><code>plugin.component-scan</code> 必须为空（没有 Spring 组件需要扫描）</li>
+<li><code>plugin.mapper-scan</code> 必须为空（没有 MyBatis Mapper 需要扫描）</li>
+<li><code>plugin.dependencies</code> 通常为空（纯前端插件通常不依赖其他插件的后端服务）</li>
+<li>JAR 中不包含 <code>.class</code> 文件（除了自动生成的 <code>module-info.class</code>），只有 <code>web/</code> 和 <code>META-INF/</code> 资源</li>
+</ul>
+</div>
+
+<div class="callout danger">
+<div class="callout-title">[!] 注意事项</div>
+<ul>
+<li><code>plugin.id</code> 必须与 <code>manifest.json</code> 中的 <code>id</code> 字段完全一致，否则前端和后端会识别为不同的插件</li>
+<li><code>plugin.version</code> 必须与 <code>manifest.json</code> 中的 <code>version</code> 字段完全一致</li>
+<li><code>plugin.main-class</code> 必须是实现 <code>PluginEntry</code> 接口的类，且在 JAR 的 classpath 中可找到</li>
+<li><code>plugin.component-scan</code> 指定的包路径必须包含所有 <code>@RestController</code>、<code>@Service</code>、<code>@Component</code> 注解的类，否则 Spring 不会创建这些 Bean</li>
+<li><code>plugin.mapper-scan</code> 指定的包路径必须包含所有 MyBatis Mapper 接口，否则 MyBatis 不会创建代理实现类</li>
+<li>如果使用 parent POM 自动生成，不要在 <code>src/main/resources/META-INF/</code> 下手动创建 <code>plugin.properties</code>，否则会导致冲突</li>
+</ul>
+</div>
+
+</article>
+</main>
+<script src="../js/main.js"></script>
+</body>
+</html>

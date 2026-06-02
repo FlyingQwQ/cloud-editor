@@ -1,0 +1,113 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+#app {
+  height: 100%;
+}
+
+.app-container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.editor-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+  background: var(--bg-primary);
+}
+
+/* Custom Scrollbar - Thin & Semi-transparent */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 128, 0.3);
+  border-radius: 3px;
+  transition: background 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(128, 128, 128, 0.5);
+}
+
+::-webkit-scrollbar-thumb:active {
+  background: rgba(128, 128, 128, 0.6);
+}
+
+/* Firefox scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(128, 128, 128, 0.3) transparent;
+}
+
+/* Selection */
+::selection {
+  background: var(--selection-bg);
+}
+
+/* Monaco Editor Overrides */
+.monaco-editor .margin {
+  background: var(--bg-primary) !important;
+}
+
+.monaco-editor .monaco-scrollable-element > .scrollbar > .slider {
+  background: rgba(78, 86, 102, 0.4) !important;
+  border-radius: 3px;
+}
+
+.monaco-editor .monaco-scrollable-element > .scrollbar > .slider:hover {
+  background: rgba(78, 86, 102, 0.6) !important;
+}
+
+.monaco-editor .suggest-widget {
+  border-radius: 8px !important;
+  border: 1px solid var(--border-secondary) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5) !important;
+}
+
+.monaco-editor .suggest-widget .monaco-list .monaco-list-row.focused {
+  background: var(--bg-hover) !important;
+}
+
+.monaco-editor .monaco-hover {
+  border-radius: 8px !important;
+  border: 1px solid var(--border-secondary) !important;
+}
+
+.monaco-editor .parameter-hints-widget {
+  border-radius: 8px !important;
+  border: 1px solid var(--border-secondary) !important;
+}
+
+.monaco-editor .find-widget {
+  border-radius: 8px !important;
+  border: 1px solid var(--border-secondary) !important;
+}

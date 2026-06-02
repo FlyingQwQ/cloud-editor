@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>manifest.json 清单格式 — 云端插件开发文档</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header class="site-header">
+<div class="logo">Code<span>Editor</span> Plugin Docs</div>
+<nav>
+<a href="../index.html">首页</a>
+<a href="overview.html">开发指南</a>
+<a href="../api/commands.html">API 参考</a>
+<a href="../faq/common-issues.html">常见问题</a>
+</nav>
+</header>
+<aside class="sidebar">
+<div class="category">快速开始</div>
+<div class="category-items">
+<a href="../index.html">首页</a>
+</div>
+<div class="category">开发指南</div>
+<div class="category-items">
+<a href="overview.html">概述与生命周期</a>
+<a href="project-structure.html">项目结构</a>
+<a href="manifest.html" class="active">manifest.json 清单</a>
+<a href="plugin-properties.html">plugin.properties</a>
+<a href="build-deploy.html">构建与部署</a>
+</div>
+<div class="category">前端 API</div>
+<div class="category-items">
+<a href="../api/entry-pattern.html">入口文件模式</a>
+<a href="../api/context.html">context 对象</a>
+<a href="../api/commands.html">api.commands</a>
+<a href="../api/window.html">api.window</a>
+<a href="../api/workspace.html">api.workspace</a>
+<a href="../api/editor.html">api.editor</a>
+<a href="../api/languages.html">api.languages</a>
+<a href="../api/menus.html">api.menus</a>
+<a href="../api/views.html">api.views</a>
+<a href="../api/panels.html">api.panels</a>
+<a href="../api/keybindings.html">api.keybindings</a>
+<a href="../api/notifications.html">api.notifications</a>
+<a href="../api/components.html">api.components</a>
+<a href="../api/themes.html">api.themes</a>
+<a href="../api/auth.html">api.auth</a>
+<a href="../api/webviews.html">api.webviews</a>
+<a href="../api/terminal.html">api.terminal</a>
+<a href="../api/event-bus.html">api._eventBus</a>
+<a href="../api/sandbox.html">window.__pluginSandbox</a>
+</div>
+<div class="category">Webview 开发</div>
+<div class="category-items">
+<a href="../webview/iframe-mode.html">iframe 隔离模式</a>
+<a href="../webview/vue-mode.html">原生 Vue 组件模式</a>
+<a href="../webview/editor-panel.html">编辑器区域面板</a>
+</div>
+<div class="category">Java 后端</div>
+<div class="category-items">
+<a href="../backend/plugin-entry.html">PluginEntry 接口</a>
+<a href="../backend/rest-controller.html">REST 控制器</a>
+<a href="../backend/plugin-management-api.html">插件管理 API</a>
+</div>
+<div class="category">枚举与常量</div>
+<div class="category-items">
+<a href="../enums/completion-item-kind.html">CompletionItemKind</a>
+<a href="../enums/diagnostic-severity.html">DiagnosticSeverity</a>
+<a href="../enums/symbol-kind.html">SymbolKind</a>
+<a href="../enums/panel-location.html">PanelLocation</a>
+<a href="../enums/status-bar-position.html">StatusBarPosition</a>
+</div>
+<div class="category">常见问题</div>
+<div class="category-items">
+<a href="../faq/common-issues.html">常见问题汇总</a>
+</div>
+</aside>
+<main class="content-area">
+<article>
+<h1>manifest.json 清单格式</h1>
+<p><code>manifest.json</code> 是前端插件的清单文件，声明插件的元数据、激活事件和贡献点。前端通过 <code>GET /api/plugins/{id}/manifest</code> 获取此文件，由 <code>ExtensionRegistry</code> 解析并注册扩展。</p>
+
+<h2>完整示例</h2>
+<pre><code>{
+  "id": "my-plugin",
+  "name": "My Plugin",
+  "version": "1.0.0",
+  "description": "插件功能描述",
+  "author": "Author Name",
+  "activationEvents": ["*"],
+  "contributes": {
+    "commands": [
+      {
+        "command": "myPlugin.hello",
+        "title": "Say Hello",
+        "category": "My Plugin"
+      },
+      {
+        "command": "myPlugin.goodbye",
+        "title": "Say Goodbye",
+        "category": "My Plugin"
+      }
+    ],
+    "keybindings": [
+      {
+        "key": "ctrl+shift+h",
+        "command": "myPlugin.hello",
+        "weight": 200
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "myPlugin.hello",
+          "label": "Say Hello",
+          "group": "myPlugin",
+          "order": 1
+        }
+      ]
+    },
+    "views": {
+      "explorer": [
+        {
+          "id": "myPlugin.sidebar",
+          "name": "My Sidebar"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "sidebar": [
+        {
+          "id": "myPlugin.container",
+          "title": "My Plugin",
+          "icon": "&lt;svg&gt;...&lt;/svg&gt;"
+        }
+      ]
+    },
+    "panels": [
+      {
+        "id": "myPlugin.panel",
+        "title": "My Panel"
+      }
+    ],
+    "configuration": {
+      "title": "My Plugin Configuration",
+      "properties": {
+        "myPlugin.enableFeature": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable the feature"
+        }
+      }
+    },
+    "languages": [
+      {
+        "id": "mylang",
+        "extensions": [".mylang"],
+        "aliases": ["MyLang", "mylang"]
+      }
+    ],
+    "themes": [
+      {
+        "id": "my-theme",
+        "label": "My Theme"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "javascript",
+        "path": "./snippets/javascript.json"
+      }
+    ]
+  },
+  "entry": "index.js",
+  "icon": "default"
+}</code></pre>
+
+<h2>顶层字段</h2>
+<table>
+<thead><tr><th>字段</th><th>类型</th><th>必需/可选</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>string</td><td>必需</td><td>插件唯一标识符。使用小写字母和连字符，如 <code>"my-plugin"</code>。前端注册时会自动加上 <code>"plugin."</code> 前缀，变为 <code>"plugin.my-plugin"</code>。必须与 <code>plugin.properties</code> 中的 <code>plugin.id</code> 保持一致。</td></tr>
+<tr><td><code>name</code></td><td>string</td><td>必需</td><td>插件显示名称。用于扩展管理面板和命令面板中展示。如 <code>"My Plugin"</code>。</td></tr>
+<tr><td><code>version</code></td><td>string</td><td>必需</td><td>插件版本号。遵循语义化版本格式 <code>"major.minor.patch"</code>，如 <code>"1.0.0"</code>。必须与 <code>plugin.properties</code> 中的 <code>plugin.version</code> 保持一致。</td></tr>
+<tr><td><code>description</code></td><td>string</td><td>可选</td><td>插件功能描述。用于扩展管理面板中展示。如 <code>"A plugin that does something"</code>。</td></tr>
+<tr><td><code>author</code></td><td>string</td><td>可选</td><td>插件作者名称。如 <code>"Editor Team"</code>。</td></tr>
+<tr><td><code>activationEvents</code></td><td>string[]</td><td>必需</td><td>激活事件数组。定义插件在何种条件下被激活。至少需要一个激活事件。详见下方激活事件类型表。</td></tr>
+<tr><td><code>contributes</code></td><td>object</td><td>可选</td><td>贡献点声明对象。声明插件提供的命令、快捷键、菜单、视图、面板等。详见下方贡献点子字段表。推荐使用 <code>{}</code> 空对象，所有注册在运行时 <code>activate()</code> 中完成。</td></tr>
+<tr><td><code>entry</code></td><td>string</td><td>可选</td><td>入口文件名。默认为 <code>"index.js"</code>。指向 <code>web/</code> 目录下的 JS 文件，PluginModuleLoader 加载此文件执行。</td></tr>
+<tr><td><code>icon</code></td><td>string</td><td>可选</td><td>插件图标。目前支持 <code>"default"</code>（使用默认图标）。未来可扩展为自定义图标路径。</td></tr>
+</tbody>
+</table>
+
+<h2>activationEvents 激活事件类型</h2>
+<p>激活事件决定插件何时被前端激活。插件在 <code>inactive</code> 状态下等待激活事件触发，触发后进入 <code>activating</code> 状态执行 <code>activate()</code> 函数。</p>
+<table>
+<thead><tr><th>事件类型</th><th>格式</th><th>说明</th><th>示例</th></tr></thead>
+<tbody>
+<tr><td>始终激活</td><td><code>"*"</code></td><td>编辑器启动时立即激活插件。最常用的方式，适合大多数插件。</td><td><code>["*"]</code></td></tr>
+<tr><td>命令激活</td><td><code>"onCommand:{commandId}"</code></td><td>当指定命令被执行时激活插件。适合不需要立即加载的插件，延迟激活减少启动时间。</td><td><code>["onCommand:myPlugin.hello"]</code></td></tr>
+<tr><td>视图激活</td><td><code>"onView:{viewId}"</code></td><td>当指定视图被打开时激活插件。适合侧边栏视图插件，仅在用户打开视图时才加载。</td><td><code>["onView:myPlugin.sidebar"]</code></td></tr>
+<tr><td>语言激活</td><td><code>"onLanguage:{languageId}"</code></td><td>当打开指定语言的文件时激活插件。适合语言服务插件（语法高亮、补全等），仅在编辑对应语言文件时才加载。</td><td><code>["onLanguage:vue"]</code></td></tr>
+</tbody>
+</table>
+
+<p>可以组合多个激活事件，插件在任一事件触发时激活：</p>
+<pre><code>"activationEvents": ["onLanguage:markdown", "*"]</code></pre>
+
+<h2>contributes 贡献点子字段</h2>
+<p><code>contributes</code> 对象声明插件提供的各类扩展点。ContributionProcessor 在插件激活后处理这些声明，将命令、菜单、快捷键等注册到系统中。</p>
+<table>
+<thead><tr><th>字段</th><th>类型</th><th>说明</th><th>示例</th></tr></thead>
+<tbody>
+<tr><td><code>commands</code></td><td>array</td><td>命令声明数组。每个命令对象包含 <code>command</code>（命令 ID）、<code>title</code>（显示标题）、<code>category</code>（分类，可选）。ContributionProcessor 会将这些命令注册到 CommandRegistry。</td><td><code>[{ "command": "myPlugin.hello", "title": "Hello", "category": "My" }]</code></td></tr>
+<tr><td><code>keybindings</code></td><td>array</td><td>快捷键声明数组。每个对象包含 <code>key</code>（快捷键组合）、<code>command</code>（关联命令 ID）、<code>weight</code>（权重，可选，默认 200）。修饰键：ctrl、shift、alt、meta。</td><td><code>[{ "key": "ctrl+shift+h", "command": "myPlugin.hello", "weight": 200 }]</code></td></tr>
+<tr><td><code>menus</code></td><td>object</td><td>菜单声明对象。键为菜单位置（如 <code>"editor/context"</code>），值为菜单项数组。每个菜单项包含 <code>command</code>、<code>label</code>、<code>group</code>、<code>order</code>。支持的位置：<code>editor/context</code>、<code>editor/title/context</code>、<code>explorer/context</code>。</td><td><code>{ "editor/context": [{ "command": "myPlugin.hello", "label": "Hello", "group": "my", "order": 1 }] }</code></td></tr>
+<tr><td><code>views</code></td><td>object</td><td>视图声明对象。键为视图容器位置（如 <code>"explorer"</code>），值为视图声明数组。每个视图包含 <code>id</code>、<code>name</code>。</td><td><code>{ "explorer": [{ "id": "myPlugin.view", "name": "My View" }] }</code></td></tr>
+<tr><td><code>viewsContainers</code></td><td>object</td><td>视图容器声明对象。键为容器位置（如 <code>"sidebar"</code>），值为容器声明数组。每个容器包含 <code>id</code>、<code>title</code>、<code>icon</code>（SVG 字符串）。</td><td><code>{ "sidebar": [{ "id": "myPlugin.container", "title": "My", "icon": "..." }] }</code></td></tr>
+<tr><td><code>panels</code></td><td>array</td><td>面板声明数组。每个面板包含 <code>id</code>、<code>title</code>。面板位置和组件在运行时通过 <code>api.panels.registerPanel()</code> 设置。</td><td><code>[{ "id": "myPlugin.panel", "title": "My Panel" }]</code></td></tr>
+<tr><td><code>configuration</code></td><td>object</td><td>配置声明对象。包含 <code>title</code>（配置标题）和 <code>properties</code>（配置属性定义）。属性定义包含 <code>type</code>、<code>default</code>、<code>description</code>。通过 <code>api.workspace.getConfiguration()</code> 读取。</td><td><code>{ "title": "My Config", "properties": { "myPlugin.enabled": { "type": "boolean", "default": true } } }</code></td></tr>
+<tr><td><code>languages</code></td><td>array</td><td>语言声明数组。每个语言包含 <code>id</code>（语言 ID）、<code>extensions</code>（文件扩展名数组）、<code>aliases</code>（别名数组，可选）。用于注册新的语言支持。</td><td><code>[{ "id": "vue", "extensions": [".vue"], "aliases": ["Vue", "vue"] }]</code></td></tr>
+<tr><td><code>themes</code></td><td>array</td><td>主题声明数组。每个主题包含 <code>id</code>（主题 ID）、<code>label</code>（显示标签）。主题的完整定义在运行时通过 <code>api.themes.registerColorTheme()</code> 注册。</td><td><code>[{ "id": "my-theme", "label": "My Theme" }]</code></td></tr>
+<tr><td><code>snippets</code></td><td>array</td><td>代码片段声明数组。每个片段包含 <code>language</code>（目标语言 ID）、<code>path</code>（片段 JSON 文件路径）。片段文件格式与 VS Code snippets 兼容。</td><td><code>[{ "language": "javascript", "path": "./snippets/javascript.json" }]</code></td></tr>
+</tbody>
+</table>
+
+<h2>commands 字段详解</h2>
+
+<div class="callout danger">
+<div class="callout-title">[!] 重要：使用 command 字段而非 id</div>
+<p><code>contributes.commands</code> 中的命令对象必须使用 <code>command</code> 字段声明命令 ID，而不是 <code>id</code>。正确写法：</p>
+<pre><code>// 正确
+{ "command": "myPlugin.hello", "title": "Say Hello" }
+
+// 错误（虽然兼容但不推荐）
+{ "id": "myPlugin.hello", "title": "Say Hello" }</code></pre>
+<p>ContributionProcessor 内部使用 <code>cmd.command || cmd.id</code> 的兼容处理，但推荐使用 <code>command</code> 字段。同样，<code>window.__pluginExports.contributes.commands</code> 中的命令对象也应使用 <code>command</code> 字段。</p>
+</div>
+
+<p>命令对象的完整字段：</p>
+<table>
+<thead><tr><th>字段</th><th>类型</th><th>必需/可选</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><code>command</code></td><td>string</td><td>必需</td><td>命令唯一标识符。建议使用 <code>"插件名.命令名"</code> 格式，如 <code>"myPlugin.hello"</code>。</td></tr>
+<tr><td><code>title</code></td><td>string</td><td>必需</td><td>命令显示标题。在命令面板和菜单中展示。</td></tr>
+<tr><td><code>category</code></td><td>string</td><td>可选</td><td>命令分类。在命令面板中显示为 <code>"Category: Title"</code> 格式。</td></tr>
+</tbody>
+</table>
+
+<h2>menus 字段详解</h2>
+
+<div class="callout danger">
+<div class="callout-title">[!] 重要：菜单项必须包含 label 字段</div>
+<p><code>contributes.menus</code> 中的菜单项必须包含 <code>label</code> 字段，否则右键菜单会显示命令 ID 而非可读标题。</p>
+<pre><code>// 正确 - 包含 label
+{ "command": "myPlugin.hello", "label": "Say Hello", "group": "myPlugin", "order": 1 }
+
+// 错误 - 缺少 label，右键菜单会显示 "myPlugin.hello"
+{ "command": "myPlugin.hello", "group": "myPlugin", "order": 1 }</code></pre>
+<p>如果不提供 <code>label</code>，ContributionProcessor 会尝试从 CommandRegistry 解析命令的 <code>title</code>（格式：<code>Category: Title</code>）。但推荐始终显式提供 <code>label</code> 字段。</p>
+</div>
+
+<p>菜单项的完整字段：</p>
+<table>
+<thead><tr><th>字段</th><th>类型</th><th>必需/可选</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><code>command</code></td><td>string</td><td>必需</td><td>关联的命令 ID。点击菜单项时执行此命令。</td></tr>
+<tr><td><code>label</code></td><td>string</td><td>必需</td><td>菜单项显示文本。如 <code>"Say Hello"</code>。</td></tr>
+<tr><td><code>group</code></td><td>string</td><td>可选</td><td>菜单分组。自定义分组排在内置分组之后。如 <code>"myPlugin"</code>。</td></tr>
+<tr><td><code>order</code></td><td>number</td><td>可选</td><td>组内排序。数字越小越靠前。如 <code>1</code>。</td></tr>
+<tr><td><code>when</code></td><td>string</td><td>可选</td><td>条件表达式。仅在条件为真时显示菜单项。如 <code>"resourceExtname == .js"</code>。</td></tr>
+</tbody>
+</table>
+
+<p>支持的菜单位置：</p>
+<table>
+<thead><tr><th>位置</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><code>editor/context</code></td><td>编辑器右键菜单</td></tr>
+<tr><td><code>editor/title/context</code></td><td>编辑器标题栏右键菜单</td></tr>
+<tr><td><code>explorer/context</code></td><td>资源管理器右键菜单</td></tr>
+</tbody>
+</table>
+
+<h2>keybindings 字段详解</h2>
+<p>快捷键对象的完整字段：</p>
+<table>
+<thead><tr><th>字段</th><th>类型</th><th>必需/可选</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><code>key</code></td><td>string</td><td>必需</td><td>快捷键组合。修饰键：ctrl、shift、alt、meta（Mac 上为 cmd）。如 <code>"ctrl+shift+h"</code>。</td></tr>
+<tr><td><code>command</code></td><td>string</td><td>必需</td><td>关联的命令 ID。按下快捷键时执行此命令。</td></tr>
+<tr><td><code>weight</code></td><td>number</td><td>可选</td><td>权重。Builtin(0) &lt; Extension(200) &lt; User(400)。默认 200。权重高的优先。</td></tr>
+</tbody>
+</table>
+
+<h2>推荐模式</h2>
+
+<div class="callout success">
+<div class="callout-title">[ok] 推荐：使用空 contributes + 运行时注册</div>
+<p>推荐使用 <code>"contributes": {}</code> 空对象模式，所有功能注册在运行时 <code>activate()</code> 函数中完成。这样可以避免 manifest 声明与运行时注册不一致导致功能异常。</p>
+<pre><code>// manifest.json
+{
+  "id": "my-plugin",
+  "name": "My Plugin",
+  "version": "1.0.0",
+  "activationEvents": ["*"],
+  "contributes": {},
+  "entry": "index.js"
+}
+
+// index.js - activate() 中注册所有功能
+function activate(context, api) {
+  api.commands.registerCommand('myPlugin.hello', () =&gt; { /* ... */ });
+  api.keybindings.registerKeybinding({
+    key: 'ctrl+shift+h',
+    command: 'myPlugin.hello',
+    weight: 200,
+    extensionId: 'plugin.my-plugin'
+  });
+  api.menus.registerMenuItem('editor/context', {
+    command: 'myPlugin.hello',
+    label: 'Say Hello',
+    group: 'myPlugin',
+    order: 1
+  });
+}</code></pre>
+</div>
+
+<p>如果使用 <code>contributes</code> 声明模式，<code>__pluginExports.contributes</code> 中的声明应与 <code>activate()</code> 注册的内容保持一致，否则可能导致命令面板显示声明但实际不工作等问题。</p>
+
+</article>
+</main>
+<script src="../js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="maven-antrun-" default="main">
+  <target name="main">
+    <mkdir dir="C:\Users\Ning\Desktop\test\plugins\auto-rename-tag\target\classes/META-INF" />
+    <echo file="C:\Users\Ning\Desktop\test\plugins\auto-rename-tag\target\classes/META-INF/plugin.properties" message="plugin.id=auto-rename-tag&#13;&#10;" />
+    <echo file="C:\Users\Ning\Desktop\test\plugins\auto-rename-tag\target\classes/META-INF/plugin.properties" message="plugin.name=Auto Rename Tag Plugin&#13;&#10;" append="true" />
+    <echo file="C:\Users\Ning\Desktop\test\plugins\auto-rename-tag\target\classes/META-INF/plugin.properties" message="plugin.version=1.0.0&#13;&#10;" append="true" />
+    <echo file="C:\Users\Ning\Desktop\test\plugins\auto-rename-tag\target\classes/META-INF/plugin.properties" message="plugin.description=Automatically rename matching HTML/Vue tags when one is renamed&#13;&#10;" append="true" />
+    <echo file="C:\Users\Ning\Desktop\test\plugins\auto-rename-tag\target\classes/META-INF/plugin.properties" message="plugin.main-class=com.editor.plugin.EmptyPluginEntry&#13;&#10;" append="true" />
+    <echo file="C:\Users\Ning\Desktop\test\plugins\auto-rename-tag\target\classes/META-INF/plugin.properties" message="plugin.api-version=1.0.0&#13;&#10;" append="true" />
+    <echo file="C:\Users\Ning\Desktop\test\plugins\auto-rename-tag\target\classes/META-INF/plugin.properties" message="plugin.author=Editor Team&#13;&#10;" append="true" />
+    <echo file="C:\Users\Ning\Desktop\test\plugins\auto-rename-tag\target\classes/META-INF/plugin.properties" message="plugin.component-scan=&#13;&#10;" append="true" />
+    <echo file="C:\Users\Ning\Desktop\test\plugins\auto-rename-tag\target\classes/META-INF/plugin.properties" message="plugin.mapper-scan=&#13;&#10;" append="true" />
+    <echo file="C:\Users\Ning\Desktop\test\plugins\auto-rename-tag\target\classes/META-INF/plugin.properties" message="plugin.auto-start=true&#13;&#10;" append="true" />
+  </target>
+</project>

@@ -1,0 +1,11 @@
+{
+  "id": "git-diff",
+  "name": "Git 差异查看器",
+  "version": "1.0.0",
+  "description": "浏览 git 提交历史并使用 Monaco 差异编辑器查看文件差异",
+  "author": "Editor Team",
+  "activationEvents": ["*"],
+  "contributes": {},
+  "entry": "index.js",
+  "icon": "default"
+}

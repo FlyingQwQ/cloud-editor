@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>api.views — OpenCode Plugin Docs</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="logo">Code<span>Editor</span> Plugin Docs</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../guide/overview.html">开发指南</a>
+      <a href="commands.html">API 参考</a>
+      <a href="../faq/common-issues.html">常见问题</a>
+    </nav>
+  </header>
+  <aside class="sidebar">
+    <div class="category">快速开始</div>
+    <div class="category-items">
+      <a href="../index.html">首页</a>
+    </div>
+    <div class="category">开发指南</div>
+    <div class="category-items">
+      <a href="../guide/overview.html">概述与生命周期</a>
+      <a href="../guide/project-structure.html">项目结构</a>
+      <a href="../guide/manifest.html">manifest.json 清单</a>
+      <a href="../guide/plugin-properties.html">plugin.properties</a>
+      <a href="../guide/build-deploy.html">构建与部署</a>
+    </div>
+    <div class="category">前端 API</div>
+    <div class="category-items">
+      <a href="entry-pattern.html">入口文件模式</a>
+      <a href="context.html">context 对象</a>
+      <a href="commands.html">api.commands</a>
+      <a href="window.html">api.window</a>
+      <a href="workspace.html">api.workspace</a>
+      <a href="editor.html">api.editor</a>
+      <a href="languages.html">api.languages</a>
+      <a href="menus.html">api.menus</a>
+      <a href="views.html" class="active">api.views</a>
+      <a href="panels.html">api.panels</a>
+      <a href="keybindings.html">api.keybindings</a>
+      <a href="notifications.html">api.notifications</a>
+      <a href="components.html">api.components</a>
+      <a href="themes.html">api.themes</a>
+      <a href="auth.html">api.auth</a>
+      <a href="webviews.html">api.webviews</a>
+      <a href="terminal.html">api.terminal</a>
+      <a href="event-bus.html">api._eventBus</a>
+      <a href="sandbox.html">window.__pluginSandbox</a>
+    </div>
+    <div class="category">Webview 开发</div>
+    <div class="category-items">
+      <a href="../webview/iframe-mode.html">iframe 隔离模式</a>
+      <a href="../webview/vue-mode.html">原生 Vue 组件模式</a>
+      <a href="../webview/editor-panel.html">编辑器区域面板</a>
+    </div>
+    <div class="category">Java 后端</div>
+    <div class="category-items">
+      <a href="../backend/plugin-entry.html">PluginEntry 接口</a>
+      <a href="../backend/rest-controller.html">REST 控制器</a>
+      <a href="../backend/plugin-management-api.html">插件管理 API</a>
+    </div>
+    <div class="category">枚举与常量</div>
+    <div class="category-items">
+      <a href="../enums/completion-item-kind.html">CompletionItemKind</a>
+      <a href="../enums/diagnostic-severity.html">DiagnosticSeverity</a>
+      <a href="../enums/symbol-kind.html">SymbolKind</a>
+      <a href="../enums/panel-location.html">PanelLocation</a>
+      <a href="../enums/status-bar-position.html">StatusBarPosition</a>
+    </div>
+    <div class="category">常见问题</div>
+    <div class="category-items">
+      <a href="../faq/common-issues.html">常见问题汇总</a>
+    </div>
+  </aside>
+  <main class="content-area">
+    <article>
+      <h1>api.views</h1>
+      <p><code>api.views</code> 提供侧边栏视图注册与管理接口，用于在编辑器侧边栏中添加自定义视图面板。</p>
+
+      <h2>registerView</h2>
+      <p>注册一个侧边栏视图。</p>
+
+      <div class="param-block">
+        <span class="param-name">registerView</span><span class="param-type">(options: Object) -> Disposable</span>
+      </div>
+
+      <h3>options 对象字段</h3>
+      <div class="param-block">
+        <span class="param-name">id</span><span class="param-type">String</span>
+        <div class="param-desc">视图的唯一标识符。建议使用插件名前缀避免冲突，如 <code>'myPlugin.fileTree'</code>。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">title</span><span class="param-type">String</span>
+        <div class="param-desc">视图标题，显示在视图头部。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">icon</span><span class="param-type">String (可选)</span>
+        <div class="param-desc">视图图标，支持图标类名或图片路径。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">component</span><span class="param-type">VueComponent</span>
+        <div class="param-desc">视图的 Vue 组件对象。该组件将渲染在侧边栏视图区域内。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">location</span><span class="param-type">String</span>
+        <div class="param-desc">视图位置。目前仅支持 <code>'sidebar'</code>，将视图注册到侧边栏区域。如需在右侧面板、底部面板或编辑器标签页中注册内容，请使用 <code>api.panels.registerPanel()</code> 并指定 <code>location</code> 为 <code>'right'</code>、<code>'bottom'</code> 或 <code>'editor'</code>。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">order</span><span class="param-type">Number (可选)</span>
+        <div class="param-desc">视图在侧边栏中的排序权重，数值越小越靠前。默认为末尾。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">when</span><span class="param-type">String (可选)</span>
+        <div class="param-desc">视图可见性条件表达式。仅当条件为真时视图才显示。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">visible</span><span class="param-type">Boolean (可选)</span>
+        <div class="param-desc">视图初始是否可见。默认为 <code>true</code>。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">collapsed</span><span class="param-type">Boolean (可选)</span>
+        <div class="param-desc">视图初始是否折叠。默认为 <code>false</code>（展开）。</div>
+      </div>
+
+      <h3>返回值</h3>
+      <div class="param-block">
+        <span class="param-name">返回</span><span class="param-type">Disposable</span>
+        <div class="param-desc">可释放对象，调用 <code>dispose()</code> 可注销视图。</div>
+      </div>
+
+      <pre><code>function activate(context, api) {
+  // 注册一个简单的侧边栏文件树视图
+  const FileTreeView = {
+    template: `
+      &lt;div class="file-tree-view"&gt;
+        &lt;div class="view-header"&gt;
+          &lt;input v-model="searchText" placeholder="搜索文件..." /&gt;
+        &lt;/div&gt;
+        &lt;ul class="file-list"&gt;
+          &lt;li v-for="file in filteredFiles" :key="file.path" @click="openFile(file)"&gt;
+            &lt;span class="file-icon"&gt;{{ file.icon }}&lt;/span&gt;
+            &lt;span class="file-name"&gt;{{ file.name }}&lt;/span&gt;
+          &lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/div&gt;
+    `,
+    data() {
+      return {
+        searchText: '',
+        files: [
+          { name: 'index.js', path: '/src/index.js', icon: 'JS' },
+          { name: 'App.vue', path: '/src/App.vue', icon: 'VUE' },
+          { name: 'main.ts', path: '/src/main.ts', icon: 'TS' },
+          { name: 'styles.css', path: '/src/styles.css', icon: 'CSS' }
+        ]
+      };
+    },
+    computed: {
+      filteredFiles() {
+        if (!this.searchText) return this.files;
+        return this.files.filter(f =>
+          f.name.toLowerCase().includes(this.searchText.toLowerCase())
+        );
+      }
+    },
+    methods: {
+      openFile(file) {
+        api.workspace.openTextDocument(file.path);
+      }
+    }
+  };
+
+  const viewDisposable = api.views.registerView({
+    id: 'myPlugin.fileTree',
+    title: '文件浏览',
+    icon: 'files-icon',
+    component: FileTreeView,
+    location: 'sidebar',
+    order: 1,
+    visible: true,
+    collapsed: false
+  });
+  context.subscriptions.add(viewDisposable);
+}</code></pre>
+
+      <h2>getViews</h2>
+      <p>获取所有已注册的视图。</p>
+
+      <div class="param-block">
+        <span class="param-name">getViews</span><span class="param-type">() -> Array</span>
+        <div class="param-desc">返回所有已注册视图的配置对象数组，每个对象包含 <code>id</code>、<code>title</code>、<code>icon</code>、<code>location</code>、<code>order</code>、<code>visible</code>、<code>collapsed</code> 等字段。</div>
+      </div>
+
+      <pre><code>function activate(context, api) {
+  // 获取所有视图
+  const allViews = api.views.getViews();
+  console.log('所有视图:', allViews);
+
+  // 检查是否已注册某视图
+  const hasFileTree = allViews.some(v => v.id === 'myPlugin.fileTree');
+  if (!hasFileTree) {
+    api.views.registerView({
+      id: 'myPlugin.fileTree',
+      title: '文件浏览',
+      component: MyFileTreeComponent,
+      location: 'sidebar'
+    });
+  }
+
+  // 遍历视图信息
+  allViews.forEach(view => {
+    console.log(`视图: ${view.title} (ID: ${view.id}, 位置: ${view.location})`);
+  });
+}</code></pre>
+
+      <h2>getSidebarViews</h2>
+      <p>获取所有注册在侧边栏的视图。</p>
+
+      <div class="param-block">
+        <span class="param-name">getSidebarViews</span><span class="param-type">() -> Array</span>
+        <div class="param-desc">返回所有 <code>location</code> 为 <code>'sidebar'</code> 的视图配置对象数组。</div>
+      </div>
+
+      <pre><code>function activate(context, api) {
+  // 获取侧边栏视图
+  const sidebarViews = api.views.getSidebarViews();
+  console.log('侧边栏视图数量:', sidebarViews.length);
+
+  // 按排序权重排列
+  const sorted = [...sidebarViews].sort((a, b) => (a.order || 99) - (b.order || 99));
+  sorted.forEach(view => {
+    console.log(`[${view.order || 99}] ${view.title} (${view.id})`);
+  });
+
+  // 检查侧边栏是否有可见视图
+  const visibleViews = sidebarViews.filter(v => v.visible !== false);
+  console.log('可见的侧边栏视图:', visibleViews.length);
+}</code></pre>
+
+      <h2>视图位置</h2>
+      <p>目前支持以下视图位置：</p>
+
+      <table>
+        <thead><tr><th>位置</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>'sidebar'</code></td><td>侧边栏区域，视图显示在编辑器左侧或右侧的侧边栏面板中</td></tr>
+        </tbody>
+      </table>
+
+      <h2>完整示例</h2>
+      <p>以下示例展示了一个完整的侧边栏视图注册，包含交互式 Vue 组件和动态数据。</p>
+
+      <pre><code>function activate(context, api) {
+  // 定义一个待办事项视图组件
+  const TodoView = {
+    template: `
+      &lt;div class="todo-view"&gt;
+        &lt;div class="todo-input"&gt;
+          &lt;input
+            v-model="newTodo"
+            @keyup.enter="addTodo"
+            placeholder="添加待办事项..."
+          /&gt;
+          &lt;button @click="addTodo"&gt;+&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;ul class="todo-list"&gt;
+          &lt;li v-for="todo in todos" :key="todo.id" :class="{ done: todo.completed }"&gt;
+            &lt;input type="checkbox" v-model="todo.completed" /&gt;
+            &lt;span @click="todo.completed = !todo.completed"&gt;{{ todo.text }}&lt;/span&gt;
+            &lt;button class="delete-btn" @click="removeTodo(todo.id)"&gt;x&lt;/button&gt;
+          &lt;/li&gt;
+        &lt;/ul&gt;
+        &lt;div class="todo-footer" v-if="todos.length"&gt;
+          &lt;span&gt;{{ remaining }} 项未完成&lt;/span&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    `,
+    data() {
+      return {
+        newTodo: '',
+        todos: [
+          { id: 1, text: '完成插件开发', completed: false },
+          { id: 2, text: '编写单元测试', completed: false },
+          { id: 3, text: '更新文档', completed: true }
+        ],
+        nextId: 4
+      };
+    },
+    computed: {
+      remaining() {
+        return this.todos.filter(t => !t.completed).length;
+      }
+    },
+    methods: {
+      addTodo() {
+        const text = this.newTodo.trim();
+        if (!text) return;
+        this.todos.push({ id: this.nextId++, text, completed: false });
+        this.newTodo = '';
+      },
+      removeTodo(id) {
+        this.todos = this.todos.filter(t => t.id !== id);
+      }
+    }
+  };
+
+  // 注册侧边栏视图
+  const todoView = api.views.registerView({
+    id: 'myPlugin.todoList',
+    title: '待办事项',
+    icon: 'checklist-icon',
+    component: TodoView,
+    location: 'sidebar',
+    order: 10,
+    visible: true,
+    collapsed: false
+  });
+  context.subscriptions.add(todoView);
+
+  // 查看注册结果
+  const sidebarViews = api.views.getSidebarViews();
+  console.log('侧边栏视图:', sidebarViews.map(v => v.id));
+}</code></pre>
+
+    </article>
+  </main>
+  <script src="../js/main.js"></script>
+</body>
+</html>

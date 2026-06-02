@@ -1,0 +1,11 @@
+{
+  "id": "vue-completion",
+  "name": "Vue Completion",
+  "version": "1.0.0",
+  "description": "Code completion for Vue SFC templates and scripts",
+  "author": "Editor Team",
+  "activationEvents": ["*"],
+  "contributes": {},
+  "entry": "index.js",
+  "icon": "default"
+}

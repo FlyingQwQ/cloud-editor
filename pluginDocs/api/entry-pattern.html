@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>入口文件模式 — OpenCode Plugin Docs</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="logo">Code<span>Editor</span> Plugin Docs</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../guide/overview.html">开发指南</a>
+      <a href="commands.html">API 参考</a>
+      <a href="../faq/common-issues.html">常见问题</a>
+    </nav>
+  </header>
+  <aside class="sidebar">
+    <div class="category">快速开始</div>
+    <div class="category-items">
+      <a href="../index.html">首页</a>
+    </div>
+    <div class="category">开发指南</div>
+    <div class="category-items">
+      <a href="../guide/overview.html">概述与生命周期</a>
+      <a href="../guide/project-structure.html">项目结构</a>
+      <a href="../guide/manifest.html">manifest.json 清单</a>
+      <a href="../guide/plugin-properties.html">plugin.properties</a>
+      <a href="../guide/build-deploy.html">构建与部署</a>
+    </div>
+    <div class="category">前端 API</div>
+    <div class="category-items">
+      <a href="entry-pattern.html" class="active">入口文件模式</a>
+      <a href="context.html">context 对象</a>
+      <a href="commands.html">api.commands</a>
+      <a href="window.html">api.window</a>
+      <a href="workspace.html">api.workspace</a>
+      <a href="editor.html">api.editor</a>
+      <a href="languages.html">api.languages</a>
+      <a href="menus.html">api.menus</a>
+      <a href="views.html">api.views</a>
+      <a href="panels.html">api.panels</a>
+      <a href="keybindings.html">api.keybindings</a>
+      <a href="notifications.html">api.notifications</a>
+      <a href="components.html">api.components</a>
+      <a href="themes.html">api.themes</a>
+      <a href="auth.html">api.auth</a>
+      <a href="webviews.html">api.webviews</a>
+      <a href="terminal.html">api.terminal</a>
+      <a href="event-bus.html">api._eventBus</a>
+      <a href="sandbox.html">window.__pluginSandbox</a>
+    </div>
+    <div class="category">Webview 开发</div>
+    <div class="category-items">
+      <a href="../webview/iframe-mode.html">iframe 隔离模式</a>
+      <a href="../webview/vue-mode.html">原生 Vue 组件模式</a>
+      <a href="../webview/editor-panel.html">编辑器区域面板</a>
+    </div>
+    <div class="category">Java 后端</div>
+    <div class="category-items">
+      <a href="../backend/plugin-entry.html">PluginEntry 接口</a>
+      <a href="../backend/rest-controller.html">REST 控制器</a>
+      <a href="../backend/plugin-management-api.html">插件管理 API</a>
+    </div>
+    <div class="category">枚举与常量</div>
+    <div class="category-items">
+      <a href="../enums/completion-item-kind.html">CompletionItemKind</a>
+      <a href="../enums/diagnostic-severity.html">DiagnosticSeverity</a>
+      <a href="../enums/symbol-kind.html">SymbolKind</a>
+      <a href="../enums/panel-location.html">PanelLocation</a>
+      <a href="../enums/status-bar-position.html">StatusBarPosition</a>
+    </div>
+    <div class="category">常见问题</div>
+    <div class="category-items">
+      <a href="../faq/common-issues.html">常见问题汇总</a>
+    </div>
+  </aside>
+  <main class="content-area">
+    <article>
+      <h1>入口文件模式</h1>
+      <p>每个前端插件必须通过 <code>window.__pluginExports</code> 导出 <code>activate</code>、<code>deactivate</code> 函数和可选的 <code>contributes</code> 对象。这是插件与编辑器宿主之间的唯一接口。</p>
+
+      <h2>activate / deactivate 函数</h2>
+      <p>插件的生命周期由两个核心函数控制：</p>
+
+      <div class="param-block">
+        <span class="param-name">activate</span><span class="param-type">Function(context, api) -> any</span>
+        <div class="param-desc">插件激活时调用。接收 <code>context</code>（ExtensionContext）和 <code>api</code>（扩展 API 对象）两个参数。在此函数中注册命令、视图、面板、快捷键等。返回值将作为 <code>extension.exports</code> 存储。</div>
+      </div>
+
+      <div class="param-block">
+        <span class="param-name">deactivate</span><span class="param-type">Function() -> void</span>
+        <div class="param-desc">插件停用时调用。用于清理资源、取消事件监听等。如果 <code>context.subscriptions</code> 中已添加所有 Disposable，编辑器会自动清理，此函数可以省略。</div>
+      </div>
+
+      <h2>window.__pluginExports 结构</h2>
+      <p>插件入口文件必须将导出对象赋值给 <code>window.__pluginExports</code>。该对象包含以下字段：</p>
+
+      <div class="param-block">
+        <span class="param-name">activate</span><span class="param-type">Function</span>
+        <div class="param-desc">必填。插件激活函数。</div>
+      </div>
+
+      <div class="param-block">
+        <span class="param-name">deactivate</span><span class="param-type">Function</span>
+        <div class="param-desc">可选。插件停用函数。</div>
+      </div>
+
+      <div class="param-block">
+        <span class="param-name">contributes</span><span class="param-type">Object</span>
+        <div class="param-desc">可选。声明式贡献对象，由 ContributionProcessor 在激活后自动处理。推荐使用 <code>contributes: {}</code> 空对象模式（所有注册在运行时 <code>activate()</code> 中完成），避免 manifest 与运行时不一致。</div>
+      </div>
+
+      <div class="param-block">
+        <span class="param-name">readme</span><span class="param-type">String</span>
+        <div class="param-desc">可选。Markdown 格式的插件说明文档。设置后，在扩展详情面板中会渲染为 HTML 展示给用户。内容应为 Markdown 字符串，支持标题、列表、表格、代码块等格式。</div>
+      </div>
+
+      <h2>readme 导出</h2>
+      <p>插件可以通过 <code>window.__pluginExports</code> 导出 <code>readme</code> 字段，为插件提供说明文档。该文档会在扩展详情面板（<code>ExtensionDetail.vue</code>）中以 Markdown 渲染展示。</p>
+
+      <h3>工作原理</h3>
+      <p>当插件激活时，<code>ExtensionHost</code> 从 <code>window.__pluginExports</code> 读取 <code>readme</code> 字段并赋值给 <code>extension.readme</code>。扩展详情面板读取 <code>extension.readme</code>，使用 Markdown 渲染器将其转换为 HTML 展示。</p>
+
+      <pre><code>// ExtensionHost.js 中的处理逻辑
+const module = await pluginModuleLoader.loadModule(extensionId, this._api);
+if (module.readme) {
+  extension.readme = module.readme;
+}</code></pre>
+
+      <h3>使用方式</h3>
+      <p>在入口文件 <code>web-src/index.js</code> 中，将 README 内容以模板字符串形式定义为 <code>const readme</code>，然后在 <code>window.__pluginExports</code> 中导出：</p>
+
+      <pre><code>// web-src/index.js
+
+// 将 README 内容定义为模板字符串
+const readme = `# 我的插件
+
+## 简介
+
+插件功能描述...
+
+## 功能特性
+
+- 功能 1
+- 功能 2
+
+## 使用
+
+- 快捷键说明
+`;
+
+function activate(context, api) {
+  // ...插件逻辑
+}
+
+function deactivate() {
+  // ...清理逻辑
+}
+
+window.__pluginExports = {
+  activate,
+  deactivate,
+  readme,  // 导出 readme，扩展详情面板会渲染此内容
+  contributes: {}
+};</code></pre>
+
+      <div class="callout warning">
+        <div class="callout-title">readme 必须内联定义，不能通过 import 引入</div>
+        <p>由于插件使用 Vite IIFE 打包模式，<code>import readme from './readme.js'</code> 会导致变量在 IIFE 作用域中不可用（Vite 会将模块变量重命名或封装）。必须将 <code>readme</code> 内容以 <code>const readme = \`...\`</code> 形式直接写在 <code>index.js</code> 中，与 <code>activate</code>/<code>deactivate</code> 处于同一模块作用域。</p>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-title">模板字符串中的反引号和 $ 符号需要转义</div>
+        <p>由于 <code>readme</code> 使用模板字符串（反引号）定义，内容中的反引号需要用 <code>\`</code> 转义，<code>${}</code> 模板表达式需要用 <code>\${}</code> 转义。Markdown 中的代码块（<code>\`\`\`</code>）和行内代码（<code>\`</code>）都需要转义。</p>
+      </div>
+
+      <h2>contributes 对象子字段</h2>
+      <p><code>contributes</code> 对象支持以下所有子字段：</p>
+
+      <table>
+        <thead>
+          <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>commands</code></td><td>Array</td><td>命令声明。每项包含 <code>command</code>（命令 ID）、<code>title</code>（显示标题）、<code>category</code>（分类，可选）、<code>icon</code>（图标，可选）</td></tr>
+          <tr><td><code>keybindings</code></td><td>Array</td><td>快捷键声明。每项包含 <code>key</code>（快捷键组合）、<code>command</code>（关联命令 ID）、<code>weight</code>（权重）、<code>when</code>（条件表达式，可选）</td></tr>
+          <tr><td><code>menus</code></td><td>Object</td><td>菜单声明。键为菜单位置（如 <code>editor/context</code>），值为菜单项数组。每项包含 <code>command</code>、<code>label</code>（必须）、<code>group</code>、<code>order</code>、<code>when</code></td></tr>
+          <tr><td><code>views</code></td><td>Object</td><td>视图声明。键为视图位置（如 <code>explorer</code>），值为视图数组。每项包含 <code>id</code>、<code>name</code></td></tr>
+          <tr><td><code>viewsContainers</code></td><td>Object</td><td>视图容器声明。键为容器位置（如 <code>sidebar</code>），值为容器数组。每项包含 <code>id</code>、<code>title</code>、<code>icon</code></td></tr>
+          <tr><td><code>panels</code></td><td>Array</td><td>面板声明。每项包含 <code>id</code>、<code>title</code></td></tr>
+          <tr><td><code>configuration</code></td><td>Object</td><td>配置声明。包含 <code>title</code> 和 <code>properties</code>（配置项定义）</td></tr>
+          <tr><td><code>languages</code></td><td>Array</td><td>语言声明。每项包含 <code>id</code>、<code>extensions</code>（文件扩展名数组）</td></tr>
+          <tr><td><code>themes</code></td><td>Array</td><td>主题声明。每项包含 <code>id</code>、<code>label</code></td></tr>
+          <tr><td><code>snippets</code></td><td>Array</td><td>代码片段声明。每项包含 <code>language</code>、<code>path</code></td></tr>
+        </tbody>
+      </table>
+
+      <h2>完整插件入口文件示例</h2>
+      <pre><code>// web-src/index.js
+
+import MyComponent from './MyComponent.vue';
+
+// ==========================================
+// readme — 插件说明文档（Markdown 格式）
+// ==========================================
+const readme = `# My Plugin
+
+## 简介
+
+插件功能描述...
+
+## 功能特性
+
+- 功能 1
+- 功能 2
+`;
+
+// ==========================================
+// activate — 插件激活时调用
+// ==========================================
+function activate(context, api) {
+  // 注册命令
+  const cmdDisposable = api.commands.registerCommand(
+    'myPlugin.hello',
+    (arg1, arg2) => {
+      console.log('Hello!', arg1, arg2);
+      api.window.showInformationMessage('Hello from myPlugin!');
+    },
+    {
+      title: 'Say Hello',
+      category: 'My Plugin',
+      icon: 'smile',
+      keybinding: 'ctrl+shift+h',
+      when: 'editorFocus',
+      enabled: true
+    }
+  );
+  context.subscriptions.add(cmdDisposable);
+
+  // 注册面板
+  api.panels.registerPanel({
+    id: 'myPlugin.panel',
+    title: 'My Panel',
+    location: 'right',
+    component: MyComponent,
+    pinned: true,
+    visible: false
+  });
+
+  // 注册状态栏项
+  const statusItem = api.window.createStatusBarItem('myPlugin.status', 'right', 100);
+  statusItem.text = '$(check) Ready';
+  statusItem.tooltip = '插件状态';
+  statusItem.command = 'myPlugin.hello';
+  statusItem.show();
+  context.subscriptions.add(statusItem);
+
+  // 使用 globalState 持久化数据
+  const count = context.globalState.get('runCount', 0);
+  context.globalState.update('runCount', count + 1);
+
+  // 监听配置变化
+  context.subscriptions.add(
+    api.workspace.onDidChangeConfiguration(e => {
+      if (e.affectsConfiguration('myPlugin')) {
+        console.log('配置已变化');
+      }
+    })
+  );
+}
+
+// ==========================================
+// deactivate — 插件停用时调用
+// ==========================================
+function deactivate() {
+  // context.subscriptions 中的 Disposable 会自动清理
+  // 此函数用于额外的手动清理（如有需要）
+  console.log('myPlugin deactivated');
+}
+
+// ==========================================
+// 导出 — 关键：必须使用 __pluginExports（驼峰）
+// ==========================================
+window.__pluginExports = {
+  activate,
+  deactivate,
+  contributes: {
+    commands: [
+      { command: 'myPlugin.hello', title: 'Say Hello', category: 'My Plugin' }
+    ],
+    keybindings: [
+      { key: 'ctrl+shift+h', command: 'myPlugin.hello', weight: 200 }
+    ],
+    menus: {
+      'editor/context': [
+        { command: 'myPlugin.hello', label: 'Say Hello', group: 'myPlugin', order: 1 }
+      ]
+    },
+    views: {
+      explorer: [
+        { id: 'myPlugin.sidebar', name: 'My View' }
+      ]
+    },
+    viewsContainers: {
+      sidebar: [
+        { id: 'myPlugin.container', title: 'My Plugin', icon: '<svg>...</svg>' }
+      ]
+    },
+    panels: [
+      { id: 'myPlugin.panel', title: 'My Panel' }
+    ],
+    configuration: {
+      title: 'My Plugin Config',
+      properties: {
+        'myPlugin.enabled': {
+          type: 'boolean',
+          default: true,
+          description: '是否启用插件'
+        },
+        'myPlugin.maxItems': {
+          type: 'number',
+          default: 100,
+          description: '最大项目数'
+        }
+      }
+    },
+    languages: [
+      { id: 'mylang', extensions: ['.myl'] }
+    ],
+    themes: [
+      { id: 'my-theme', label: 'My Theme' }
+    ],
+    snippets: [
+      { language: 'javascript', path: './snippets.json' }
+    ]
+  }
+};</code></pre>
+
+      <h2>注意事项</h2>
+
+      <div class="callout danger">
+        <div class="callout-title">__pluginExports vs __plugin_exports</div>
+        <p>导出变量名必须为 <code>window.__pluginExports</code>（驼峰命名）。使用 <code>window.__plugin_exports</code>（下划线命名）会导致插件无法被识别和激活。这是最常见的错误之一。</p>
+      </div>
+
+      <div class="callout danger">
+        <div class="callout-title">command vs id 字段</div>
+        <p>manifest.json 和 <code>contributes</code> 中的 commands 字段必须使用 <code>command</code> 属性名（不是 <code>id</code>）。正确写法：<code>{ "command": "myPlugin.hello", "title": "Hello" }</code>。错误写法：<code>{ "id": "myPlugin.hello", "title": "Hello" }</code>。</p>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-title">推荐 contributes: {} 模式</div>
+        <p>推荐使用 <code>contributes: {}</code> 空对象模式，将所有注册逻辑放在 <code>activate()</code> 函数中完成。这样可以避免 manifest 声明与运行时注册不一致的问题。如果确实需要声明式贡献（如右键菜单标题），可以在 <code>contributes</code> 中声明，但确保与运行时注册一致。</p>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-title">插件 ID 前缀</div>
+        <p>插件 ID 在前端会自动加上 <code>plugin.</code> 前缀。例如 manifest 中 <code>"id": "my-plugin"</code>，在前端系统中变为 <code>"plugin.my-plugin"</code>。在注册快捷键时 <code>extensionId</code> 需要使用带前缀的完整 ID。</p>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-title">context.subscriptions 自动清理</div>
+        <p>所有通过 <code>context.subscriptions.add()</code> 添加的 Disposable 对象会在插件停用时自动清理。推荐将所有注册返回的 Disposable 都加入 subscriptions，这样 <code>deactivate()</code> 函数可以省略或仅用于额外手动清理。</p>
+      </div>
+
+      <h2>插件加载流程</h2>
+      <p>从入口文件到插件激活的完整流程：</p>
+      <ol>
+        <li>构建：web-src/ 通过 Vite IIFE 打包生成 web/index.js</li>
+        <li>打包：Maven 打包为 JAR（含 web/ 资源和 plugin.properties）</li>
+        <li>部署：JAR 复制到 code-editor-backend/plugins/ 目录</li>
+        <li>后端加载：PluginManager 扫描 JAR，解析 plugin.properties</li>
+        <li>前端发现：initializePlugins() 获取 ACTIVE 状态插件列表</li>
+        <li>前端加载：获取 manifest.json，注册扩展（ID 加 plugin. 前缀）</li>
+        <li>JS 执行：加载 index.js，设置 window.__pluginSandbox，执行 IIFE</li>
+        <li>导出读取：从 window.__pluginExports 读取 activate/deactivate/contributes</li>
+        <li>调用激活：activate(context, api) 注册命令/视图/面板等</li>
+        <li>贡献处理：ContributionProcessor.process() 处理 contributes 声明</li>
+      </ol>
+    </article>
+  </main>
+  <script src="../js/main.js"></script>
+</body>
+</html>

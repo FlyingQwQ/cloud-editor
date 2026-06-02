@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.editor</groupId>
+        <artifactId>editor-plugin-parent</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>ai-agent-plugin</artifactId>
+    <name>AI Agent Plugin</name>
+    <description>AI-powered coding assistant plugin with tool integration</description>
+
+    <properties>
+        <plugin.id>ai-agent</plugin.id>
+        <plugin.main-class>com.editor.extensions.agent.AiAgentPluginEntry</plugin.main-class>
+        <plugin.author>Editor Team</plugin.author>
+        <plugin.component-scan>com.editor.extensions.agent</plugin.component-scan>
+        <plugin.mapper-scan>com.editor.extensions.agent.mapper</plugin.mapper-scan>
+    </properties>
+
+    <dependencies>
+        <!-- Additional dependencies specific to the AI agent -->
+        <dependency>
+            <groupId>com.squareup.okhttp3</groupId>
+            <artifactId>okhttp</artifactId>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+</project>

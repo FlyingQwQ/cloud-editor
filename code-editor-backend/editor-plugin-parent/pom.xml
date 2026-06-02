@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.editor</groupId>
+        <artifactId>code-editor-backend</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>editor-plugin-parent</artifactId>
+    <packaging>pom</packaging>
+    <description>Parent POM for editor plugins. Extend this POM when creating a new plugin.</description>
+
+    <properties>
+        <!-- Plugin metadata — override these in your plugin's pom.xml -->
+        <plugin.id>${project.artifactId}</plugin.id>
+        <plugin.name>${project.name}</plugin.name>
+        <plugin.version>${project.version}</plugin.version>
+        <plugin.description>${project.description}</plugin.description>
+        <plugin.main-class></plugin.main-class>
+        <plugin.api-version>1.0.0</plugin.api-version>
+        <plugin.author></plugin.author>
+        <plugin.component-scan></plugin.component-scan>
+        <plugin.mapper-scan></plugin.mapper-scan>
+        <plugin.auto-start>true</plugin.auto-start>
+
+        <!-- Build output paths -->
+        <plugin.web.src>${project.basedir}/web-src</plugin.web.src>
+        <plugin.web.output>${project.build.outputDirectory}/web</plugin.web.output>
+        <plugin.skip.frontend-build>false</plugin.skip.frontend-build>
+    </properties>
+
+    <dependencies>
+        <!-- Plugin API interfaces -->
+        <dependency>
+            <groupId>com.editor</groupId>
+            <artifactId>editor-plugin</artifactId>
+            <version>${project.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Auth integration -->
+        <dependency>
+            <groupId>com.editor</groupId>
+            <artifactId>editor-auth</artifactId>
+            <version>${project.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Spring Boot (provided by host) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- MyBatis Plus (provided by host) -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Sa-Token (provided by host) -->
+        <dependency>
+            <groupId>cn.dev33</groupId>
+            <artifactId>sa-token-spring-boot3-starter</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- SQLite (provided by host) -->
+        <dependency>
+            <groupId>org.xerial</groupId>
+            <artifactId>sqlite-jdbc</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Lombok (provided by host) -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Spring WebFlux (provided by host, for WebClient) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webflux</artifactId>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Generate plugin.properties from POM properties -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>generate-plugin-properties</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                        <configuration>
+                            <target>
+                                <mkdir dir="${project.build.outputDirectory}/META-INF"/>
+                                <echo file="${project.build.outputDirectory}/META-INF/plugin.properties" message="plugin.id=${plugin.id}${line.separator}"/>
+                                <echo file="${project.build.outputDirectory}/META-INF/plugin.properties" message="plugin.name=${plugin.name}${line.separator}" append="true"/>
+                                <echo file="${project.build.outputDirectory}/META-INF/plugin.properties" message="plugin.version=${plugin.version}${line.separator}" append="true"/>
+                                <echo file="${project.build.outputDirectory}/META-INF/plugin.properties" message="plugin.description=${plugin.description}${line.separator}" append="true"/>
+                                <echo file="${project.build.outputDirectory}/META-INF/plugin.properties" message="plugin.main-class=${plugin.main-class}${line.separator}" append="true"/>
+                                <echo file="${project.build.outputDirectory}/META-INF/plugin.properties" message="plugin.api-version=${plugin.api-version}${line.separator}" append="true"/>
+                                <echo file="${project.build.outputDirectory}/META-INF/plugin.properties" message="plugin.author=${plugin.author}${line.separator}" append="true"/>
+                                <echo file="${project.build.outputDirectory}/META-INF/plugin.properties" message="plugin.component-scan=${plugin.component-scan}${line.separator}" append="true"/>
+                                <echo file="${project.build.outputDirectory}/META-INF/plugin.properties" message="plugin.mapper-scan=${plugin.mapper-scan}${line.separator}" append="true"/>
+                                <echo file="${project.build.outputDirectory}/META-INF/plugin.properties" message="plugin.auto-start=${plugin.auto-start}${line.separator}" append="true"/>
+                            </target>
+                        </configuration>
+                    </execution>
+                    <!-- Build frontend assets (npm install + vite build) — only runs in child plugins with web-src directory -->
+                    <execution>
+                        <id>build-frontend</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                        <configuration>
+                            <target unless="${plugin.skip.frontend-build}">
+                                <condition property="web-src.exists">
+                                    <available file="${plugin.web.src}" type="dir"/>
+                                </condition>
+                                <antcall target="do-build-frontend"/>
+                            </target>
+                            <target name="do-build-frontend" if="web-src.exists">
+                                <echo message="Building frontend assets for plugin ${plugin.id}..."/>
+                                <exec executable="npm" dir="${plugin.web.src}" failonerror="true" osfamily="unix">
+                                    <arg value="install"/>
+                                </exec>
+                                <exec executable="npm" dir="${plugin.web.src}" failonerror="true" osfamily="unix">
+                                    <arg value="run"/>
+                                    <arg value="build"/>
+                                </exec>
+                                <exec executable="cmd" dir="${plugin.web.src}" failonerror="true" osfamily="windows">
+                                    <arg value="/c"/>
+                                    <arg value="npm install"/>
+                                </exec>
+                                <exec executable="cmd" dir="${plugin.web.src}" failonerror="true" osfamily="windows">
+                                    <arg value="/c"/>
+                                    <arg value="npm run build"/>
+                                </exec>
+                                <echo message="Frontend build complete for plugin ${plugin.id}"/>
+                            </target>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Copy web assets (built by Vite) to web/ directory in JAR -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>copy-web-assets</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.outputDirectory}/web</outputDirectory>
+                            <resources>
+                                <!-- Vite build output is in ${project.basedir}/web -->
+                                <resource>
+                                    <directory>${project.basedir}/web</directory>
+                                    <filtering>false</filtering>
+                                    <includes>
+                                        <include>**/*.js</include>
+                                        <include>**/*.css</include>
+                                        <include>**/*.json</include>
+                                        <include>**/*.html</include>
+                                        <include>**/*.svg</include>
+                                        <include>**/*.png</include>
+                                        <include>**/*.md</include>
+                                    </includes>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Package with correct structure: classes/ + web/ + lib/ + META-INF/ -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <configuration>
+                    <archive>
+                        <manifestEntries>
+                            <Plugin-Id>${plugin.id}</Plugin-Id>
+                            <Plugin-Version>${plugin.version}</Plugin-Version>
+                        </manifestEntries>
+                    </archive>
+                    <!-- Include compiled classes, web assets, and META-INF -->
+                    <includes>
+                        <include>**/*.class</include>
+                        <include>web/**</include>
+                        <include>META-INF/**</include>
+                    </includes>
+                </configuration>
+            </plugin>
+
+            <!-- Copy runtime dependencies to lib/ -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>copy-dependencies</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>copy-dependencies</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.directory}/lib</outputDirectory>
+                            <includeScope>runtime</includeScope>
+                            <excludeScope>provided</excludeScope>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="maven-antrun-" default="main">
+  <target name="main">
+    <mkdir dir="C:\Users\Ning\Desktop\test\plugins\vue-highlight\target\classes/META-INF" />
+    <echo file="C:\Users\Ning\Desktop\test\plugins\vue-highlight\target\classes/META-INF/plugin.properties" message="plugin.id=vue-highlight&#13;&#10;" />
+    <echo file="C:\Users\Ning\Desktop\test\plugins\vue-highlight\target\classes/META-INF/plugin.properties" message="plugin.name=Vue Highlight Plugin&#13;&#10;" append="true" />
+    <echo file="C:\Users\Ning\Desktop\test\plugins\vue-highlight\target\classes/META-INF/plugin.properties" message="plugin.version=1.0.0&#13;&#10;" append="true" />
+    <echo file="C:\Users\Ning\Desktop\test\plugins\vue-highlight\target\classes/META-INF/plugin.properties" message="plugin.description=Monarch syntax highlighting for Vue single-file components&#13;&#10;" append="true" />
+    <echo file="C:\Users\Ning\Desktop\test\plugins\vue-highlight\target\classes/META-INF/plugin.properties" message="plugin.main-class=com.editor.plugin.EmptyPluginEntry&#13;&#10;" append="true" />
+    <echo file="C:\Users\Ning\Desktop\test\plugins\vue-highlight\target\classes/META-INF/plugin.properties" message="plugin.api-version=1.0.0&#13;&#10;" append="true" />
+    <echo file="C:\Users\Ning\Desktop\test\plugins\vue-highlight\target\classes/META-INF/plugin.properties" message="plugin.author=Editor Team&#13;&#10;" append="true" />
+    <echo file="C:\Users\Ning\Desktop\test\plugins\vue-highlight\target\classes/META-INF/plugin.properties" message="plugin.component-scan=&#13;&#10;" append="true" />
+    <echo file="C:\Users\Ning\Desktop\test\plugins\vue-highlight\target\classes/META-INF/plugin.properties" message="plugin.mapper-scan=&#13;&#10;" append="true" />
+    <echo file="C:\Users\Ning\Desktop\test\plugins\vue-highlight\target\classes/META-INF/plugin.properties" message="plugin.auto-start=true&#13;&#10;" append="true" />
+  </target>
+</project>

@@ -1,0 +1,31 @@
+{
+  "id": "markdown-preview",
+  "name": "Markdown Preview",
+  "version": "1.0.0",
+  "description": "Markdown file preview with syntax highlighting",
+  "author": "Editor Team",
+  "activationEvents": ["onLanguage:markdown", "*"],
+  "contributes": {
+    "commands": [
+      {
+        "id": "markdown.preview.open",
+        "title": "打开 Markdown 预览",
+        "category": "Markdown"
+      },
+      {
+        "id": "markdown.preview.toggle",
+        "title": "切换 Markdown 预览",
+        "category": "Markdown"
+      }
+    ],
+    "keybindings": [
+      {
+        "key": "ctrl+m",
+        "command": "markdown.preview.toggle",
+        "weight": 200
+      }
+    ]
+  },
+  "entry": "index.js",
+  "icon": "default"
+}

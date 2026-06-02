@@ -1,0 +1,16 @@
+{
+  "name": "markdown-preview-plugin",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite build --watch"
+  },
+  "dependencies": {
+    "marked": "^12.0.0",
+    "highlight.js": "^11.9.0"
+  },
+  "devDependencies": {
+    "vite": "^4.5.0"
+  }
+}

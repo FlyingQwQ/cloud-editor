@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>原生 Vue 组件模式 — Webview 开发</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="logo">Code<span>Editor</span> Plugin Docs</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../guide/overview.html">开发指南</a>
+      <a href="../api/commands.html">API 参考</a>
+      <a href="../faq/common-issues.html">常见问题</a>
+    </nav>
+  </header>
+  <aside class="sidebar">
+    <div class="category">快速开始</div>
+    <div class="category-items">
+      <a href="../index.html">首页</a>
+    </div>
+    <div class="category">开发指南</div>
+    <div class="category-items">
+      <a href="../guide/overview.html">概述与生命周期</a>
+      <a href="../guide/project-structure.html">项目结构</a>
+      <a href="../guide/manifest.html">manifest.json 清单</a>
+      <a href="../guide/plugin-properties.html">plugin.properties</a>
+      <a href="../guide/build-deploy.html">构建与部署</a>
+    </div>
+    <div class="category">前端 API</div>
+    <div class="category-items">
+      <a href="../api/entry-pattern.html">入口文件模式</a>
+      <a href="../api/context.html">context 对象</a>
+      <a href="../api/commands.html">api.commands</a>
+      <a href="../api/window.html">api.window</a>
+      <a href="../api/workspace.html">api.workspace</a>
+      <a href="../api/editor.html">api.editor</a>
+      <a href="../api/languages.html">api.languages</a>
+      <a href="../api/menus.html">api.menus</a>
+      <a href="../api/views.html">api.views</a>
+      <a href="../api/panels.html">api.panels</a>
+      <a href="../api/keybindings.html">api.keybindings</a>
+      <a href="../api/notifications.html">api.notifications</a>
+      <a href="../api/components.html">api.components</a>
+      <a href="../api/themes.html">api.themes</a>
+      <a href="../api/auth.html">api.auth</a>
+      <a href="../api/webviews.html">api.webviews</a>
+      <a href="../api/terminal.html">api.terminal</a>
+      <a href="../api/event-bus.html">api._eventBus</a>
+      <a href="../api/sandbox.html">window.__pluginSandbox</a>
+    </div>
+    <div class="category">Webview 开发</div>
+    <div class="category-items">
+      <a href="iframe-mode.html">iframe 隔离模式</a>
+      <a href="vue-mode.html">原生 Vue 组件模式</a>
+      <a href="editor-panel.html">编辑器区域面板</a>
+    </div>
+    <div class="category">Java 后端</div>
+    <div class="category-items">
+      <a href="../backend/plugin-entry.html">PluginEntry 接口</a>
+      <a href="../backend/rest-controller.html">REST 控制器</a>
+      <a href="../backend/plugin-management-api.html">插件管理 API</a>
+    </div>
+    <div class="category">枚举与常量</div>
+    <div class="category-items">
+      <a href="../enums/completion-item-kind.html">CompletionItemKind</a>
+      <a href="../enums/diagnostic-severity.html">DiagnosticSeverity</a>
+      <a href="../enums/symbol-kind.html">SymbolKind</a>
+      <a href="../enums/panel-location.html">PanelLocation</a>
+      <a href="../enums/status-bar-position.html">StatusBarPosition</a>
+    </div>
+    <div class="category">常见问题</div>
+    <div class="category-items">
+      <a href="../faq/common-issues.html">常见问题汇总</a>
+    </div>
+  </aside>
+  <main class="content-area">
+    <article>
+      <h1>原生 Vue 组件模式</h1>
+      <p>原生 Vue 组件模式允许插件直接将 Vue 组件对象作为面板或视图的 <code>component</code> 传入。这种方式无需 iframe 隔离，组件直接在宿主 Vue 应用中渲染，可以无缝访问插件 API 和宿主状态。</p>
+
+      <h2>工作原理</h2>
+      <ol>
+        <li>在入口文件中 import Vue 组件（.vue 单文件组件）</li>
+        <li>将 Vue 组件对象直接传给 <code>api.panels.registerPanel()</code> 或 <code>api.views.registerView()</code> 的 <code>component</code> 参数</li>
+        <li>宿主框架使用 <code>Vue.extend()</code> 动态创建组件实例并挂载到面板/视图容器中</li>
+        <li>组件可以通过 <code>window.__pluginSandbox</code> 访问 API、Store、EventBus 等宿主依赖</li>
+      </ol>
+
+      <h2>完整代码示例</h2>
+      <pre><code>// web-src/index.js
+
+import MyPanel from './components/MyPanel.vue';
+import MySidebarView from './components/MySidebarView.vue';
+
+function activate(context, api) {
+  // 1. 注册 Vue 组件面板（右侧面板区域）
+  api.panels.registerPanel({
+    id: 'myPlugin.nativePanel',
+    title: '原生 Vue 面板',
+    location: 'right',
+    component: MyPanel,  // 直接传入 Vue 组件对象
+    icon: '&lt;svg viewBox="0 0 16 16"&gt;&lt;circle cx="8" cy="8" r="6"/&gt;&lt;/svg&gt;',
+    pinned: true,
+    visible: false
+  });
+
+  // 2. 注册 Vue 组件视图（侧边栏）
+  api.views.registerView({
+    id: 'myPlugin.sidebar',
+    title: 'My Sidebar',
+    icon: '&lt;svg viewBox="0 0 16 16"&gt;&lt;rect x="2" y="2" width="12" height="12"/&gt;&lt;/svg&gt;',
+    component: MySidebarView,  // 直接传入 Vue 组件对象
+    location: 'sidebar',
+    order: 100
+  });
+
+  // 3. 注册打开面板的命令
+  const disposable = api.commands.registerCommand('myPlugin.openNativePanel', () => {
+    api.panels.showPanel('myPlugin.nativePanel');
+  }, { title: 'Open Native Panel', category: 'My Plugin' });
+  context.subscriptions.add(disposable);
+}
+
+function deactivate() {
+  // 框架自动清理通过 context.subscriptions 注册的资源
+}
+
+window.__pluginExports = { activate, deactivate, contributes: {} };
+</code></pre>
+
+      <h2>Vue 组件示例</h2>
+      <pre><code>&lt;!-- web-src/components/MyPanel.vue --&gt;
+&lt;template&gt;
+  &lt;div class="my-panel"&gt;
+    &lt;h3&gt;{{ title }}&lt;/h3&gt;
+    &lt;ul&gt;
+      &lt;li v-for="item in items" :key="item.id"&gt;
+        {{ item.name }}
+      &lt;/li&gt;
+    &lt;/ul&gt;
+    &lt;button @click="refresh"&gt;刷新&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/template&gt;
+
+&lt;script&gt;
+export default {
+  data() {
+    return {
+      title: 'My Plugin Panel',
+      items: []
+    };
+  },
+  created() {
+    // 通过 sandbox 访问 API
+    const sandbox = window.__pluginSandbox || {};
+    this.api = sandbox.api;
+    this.store = sandbox.store;
+    this.httpApi = sandbox.httpApi;
+
+    this.loadData();
+  },
+  methods: {
+    async loadData() {
+      try {
+        const result = await this.httpApi.get('/my-plugin/data');
+        if (result.success) {
+          this.items = result.data || [];
+        }
+      } catch (e) {
+        console.error('Failed to load data:', e);
+      }
+    },
+    refresh() {
+      this.loadData();
+    }
+  }
+};
+&lt;/script&gt;
+
+&lt;style scoped&gt;
+.my-panel {
+  padding: 12px;
+  height: 100%;
+  overflow: auto;
+}
+.my-panel h3 {
+  margin: 0 0 8px 0;
+}
+.my-panel button {
+  margin-top: 8px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+&lt;/style&gt;
+</code></pre>
+
+      <h2>通过组件名称注册</h2>
+      <p>除了直接传入 Vue 组件对象，还可以先通过 <code>api.components.register()</code> 注册组件，然后在面板/视图中使用字符串名称引用：</p>
+      <pre><code>// 先注册组件
+api.components.register('MyPanel', MyPanel);
+
+// 然后使用字符串名称
+api.panels.registerPanel({
+  id: 'myPlugin.panel',
+  title: 'My Panel',
+  location: 'right',
+  component: 'MyPanel',  // 字符串名称引用
+  pinned: true,
+  visible: false
+});
+
+// 查询已注册的组件
+const comp = api.components.get('MyPanel');
+const exists = api.components.has('MyPanel');
+</code></pre>
+
+      <h2>Vite 构建配置</h2>
+      <div class="callout danger">
+        <div class="callout-title">必须使用 @vitejs/plugin-vue2</div>
+        <p>本编辑器基于 Vue 2，插件必须使用 <code>@vitejs/plugin-vue2</code> 而非 <code>@vitejs/plugin-vue</code>（Vue 3 版本）。使用错误的插件版本会导致组件编译失败。</p>
+      </div>
+      <pre><code>// web-src/vite.config.js
+import { defineConfig } from 'vite';
+import { copyFileSync } from 'fs';
+import { resolve } from 'path';
+import vue2 from '@vitejs/plugin-vue2';
+
+function copyManifestPlugin() {
+  return {
+    name: 'copy-manifest',
+    closeBundle() {
+      copyFileSync(
+        resolve(__dirname, 'manifest.json'),
+        resolve(__dirname, '..', 'web', 'manifest.json')
+      );
+    }
+  };
+}
+
+export default defineConfig({
+  build: {
+    lib: {
+      entry: resolve(__dirname, 'index.js'),
+      name: 'MyPlugin',
+      formats: ['iife'],
+      fileName: () => 'index.js'
+    },
+    outDir: resolve(__dirname, '..', 'web'),
+    emptyOutDir: true,
+    rollupOptions: {
+      external: ['vue'],  // Vue 作为外部依赖
+      output: { globals: { vue: 'Vue' } }  // 映射到全局 Vue
+    }
+  },
+  plugins: [vue2(), copyManifestPlugin()]
+});
+</code></pre>
+
+      <h2>Vue 作为外部依赖</h2>
+      <div class="callout info">
+        <div class="callout-title">外部依赖说明</div>
+        <ul>
+          <li><strong>Vue 必须声明为 external</strong>：在 <code>rollupOptions.external</code> 中包含 <code>'vue'</code>，在 <code>output.globals</code> 中映射为 <code>'Vue'</code></li>
+          <li><strong>运行时由宿主提供</strong>：Vue 通过 <code>window.Vue</code> 全局变量访问，由宿主应用加载</li>
+          <li><strong>Vuex 同理</strong>：Vuex 通过 <code>window.Vuex</code> 全局访问，也由宿主提供</li>
+          <li><strong>不要在插件中打包 Vue</strong>：如果 Vue 被打包进插件的 IIFE 产物，会导致运行时存在两个 Vue 实例，引发各种异常</li>
+        </ul>
+      </div>
+
+      <h2>组件中访问宿主 API</h2>
+      <pre><code>// 在 Vue 组件中访问宿主依赖
+export default {
+  created() {
+    const sandbox = window.__pluginSandbox || {};
+
+    // 扩展 API
+    this.api = sandbox.api;
+
+    // Vuex Store
+    this.store = sandbox.store;
+
+    // 事件总线
+    this.eventBus = sandbox.eventBus;
+
+    // HTTP 客户端
+    this.httpApi = sandbox.httpApi;
+  },
+  methods: {
+    async fetchData() {
+      const result = await this.httpApi.get('/my-plugin/data');
+      // result = { success, message, data }
+      // 实际数据在 result.data 中
+      return result.data;
+    },
+    subscribeEvents() {
+      this.eventBus.$on('document-change', this.onDocumentChange);
+    },
+    onDocumentChange(data) {
+      console.log('Document changed:', data);
+    }
+  },
+  beforeDestroy() {
+    // 清理事件监听
+    if (this.eventBus) {
+      this.eventBus.$off('document-change', this.onDocumentChange);
+    }
+  }
+};
+</code></pre>
+
+      <h2>样式处理</h2>
+      <div class="callout warning">
+        <div class="callout-title">样式隔离</div>
+        <p>Vue 组件模式不提供自动样式隔离。建议在组件的 <code>&lt;style&gt;</code> 标签上添加 <code>scoped</code> 属性，防止样式泄漏到宿主应用或其他插件：</p>
+        <ul>
+          <li>使用 <code>&lt;style scoped&gt;</code> 限制样式作用域</li>
+          <li>避免使用全局选择器（如 <code>body</code>、<code>html</code>）</li>
+          <li>使用 BEM 或其他命名约定避免类名冲突</li>
+        </ul>
+      </div>
+
+    </article>
+  </main>
+  <script src="../js/main.js"></script>
+</body>
+</html>

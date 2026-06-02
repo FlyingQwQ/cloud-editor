@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>常见问题汇总 — 云端插件开发文档</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header class="site-header">
+<div class="logo">Code<span>Editor</span> Plugin Docs</div>
+<nav>
+<a href="../index.html">首页</a>
+<a href="../guide/overview.html">开发指南</a>
+<a href="../api/commands.html">API 参考</a>
+<a href="../faq/common-issues.html" class="active">常见问题</a>
+</nav>
+</header>
+<aside class="sidebar">
+<div class="category">快速开始</div>
+<div class="category-items">
+<a href="../index.html">首页</a>
+</div>
+<div class="category">开发指南</div>
+<div class="category-items">
+<a href="../guide/overview.html">概述与生命周期</a>
+<a href="../guide/project-structure.html">项目结构</a>
+<a href="../guide/manifest.html">manifest.json 清单</a>
+<a href="../guide/plugin-properties.html">plugin.properties</a>
+<a href="../guide/build-deploy.html">构建与部署</a>
+</div>
+<div class="category">前端 API</div>
+<div class="category-items">
+<a href="../api/entry-pattern.html">入口文件模式</a>
+<a href="../api/context.html">context 对象</a>
+<a href="../api/commands.html">api.commands</a>
+<a href="../api/window.html">api.window</a>
+<a href="../api/workspace.html">api.workspace</a>
+<a href="../api/editor.html">api.editor</a>
+<a href="../api/languages.html">api.languages</a>
+<a href="../api/menus.html">api.menus</a>
+<a href="../api/views.html">api.views</a>
+<a href="../api/panels.html">api.panels</a>
+<a href="../api/keybindings.html">api.keybindings</a>
+<a href="../api/notifications.html">api.notifications</a>
+<a href="../api/components.html">api.components</a>
+<a href="../api/themes.html">api.themes</a>
+<a href="../api/auth.html">api.auth</a>
+<a href="../api/webviews.html">api.webviews</a>
+<a href="../api/terminal.html">api.terminal</a>
+<a href="../api/event-bus.html">api._eventBus</a>
+<a href="../api/sandbox.html">window.__pluginSandbox</a>
+</div>
+<div class="category">Webview 开发</div>
+<div class="category-items">
+<a href="../webview/iframe-mode.html">iframe 隔离模式</a>
+<a href="../webview/vue-mode.html">原生 Vue 组件模式</a>
+<a href="../webview/editor-panel.html">编辑器区域面板</a>
+</div>
+<div class="category">Java 后端</div>
+<div class="category-items">
+<a href="../backend/plugin-entry.html">PluginEntry 接口</a>
+<a href="../backend/rest-controller.html">REST 控制器</a>
+<a href="../backend/plugin-management-api.html">插件管理 API</a>
+</div>
+<div class="category">枚举与常量</div>
+<div class="category-items">
+<a href="../enums/completion-item-kind.html">CompletionItemKind</a>
+<a href="../enums/diagnostic-severity.html">DiagnosticSeverity</a>
+<a href="../enums/symbol-kind.html">SymbolKind</a>
+<a href="../enums/panel-location.html">PanelLocation</a>
+<a href="../enums/status-bar-position.html">StatusBarPosition</a>
+</div>
+<div class="category">常见问题</div>
+<div class="category-items">
+<a href="common-issues.html" class="active">常见问题汇总</a>
+</div>
+</aside>
+<main class="content-area">
+<article>
+<h1>常见问题汇总</h1>
+<p>本文汇总了插件开发过程中最常遇到的问题及其解决方案。如果遇到问题，请先在此查找答案。</p>
+
+<h2>插件在扩展管理中可见但功能不显示</h2>
+<p>插件已在扩展管理列表中显示，但注册的命令、视图、面板等功能无法使用。通常由以下 6 种原因导致：</p>
+
+<h3>1. __pluginExports 拼写错误</h3>
+<p>导出变量名必须为 <code>window.__pluginExports</code>（驼峰命名），不是 <code>window.__plugin_exports</code>（下划线命名）。<code>PluginModuleLoader</code> 只读取 <code>__pluginExports</code>，如果使用下划线命名，插件不会被激活。</p>
+<pre><code>// 错误
+window.__plugin_exports = { activate, deactivate };
+
+// 正确
+window.__pluginExports = { activate, deactivate };</code></pre>
+
+<h3>2. commands 字段使用了错误的键名</h3>
+<p>manifest.json 的 commands 字段必须使用 <code>command</code>（不是 <code>id</code>）。虽然 <code>ContributionProcessor</code> 支持 <code>cmd.command || cmd.id</code> 的兼容处理，但推荐使用 <code>command</code>。</p>
+<pre><code>// 错误
+"commands": [{ "id": "myPlugin.hello", "title": "Hello" }]
+
+// 正确
+"commands": [{ "command": "myPlugin.hello", "title": "Hello" }]</code></pre>
+
+<h3>3. activate 函数未正确导出</h3>
+<p><code>activate</code> 函数必须作为 <code>__pluginExports</code> 的属性导出，否则 <code>ExtensionHost</code> 无法调用它。</p>
+<pre><code>// 错误: activate 不是导出对象的属性
+function activate(context, api) { ... }
+window.__pluginExports = {};
+
+// 正确: activate 作为导出对象的属性
+function activate(context, api) { ... }
+window.__pluginExports = { activate };</code></pre>
+
+<h3>4. 控制台存在 JavaScript 错误</h3>
+<p>打开浏览器开发者工具（F12），查看 Console 面板是否有红色错误信息。常见的错误包括：</p>
+<ul>
+<li>引用了未定义的变量或函数</li>
+<li>API 调用方式不正确</li>
+<li>Vue 组件模板编译错误</li>
+</ul>
+<p>修复所有控制台错误后重新加载插件。</p>
+
+<h3>5. components.register 未调用</h3>
+<p>如果面板或视图使用了 Vue 组件，必须先通过 <code>api.components.register('Name', Component)</code> 注册组件，然后才能在面板/视图中使用字符串引用。</p>
+<pre><code>// 错误: 直接使用未注册的组件
+api.panels.create('my-panel', {
+  component: MyPanelComponent  // 如果 MyPanelComponent 未注册，可能无法正确渲染
+});
+
+// 正确: 先注册再使用
+api.components.register('MyPanel', MyPanelComponent);
+api.panels.create('my-panel', {
+  component: 'MyPanel'  // 使用字符串引用已注册的组件
+});</code></pre>
+
+<h3>6. contributes 与运行时不一致</h3>
+<p>manifest.json 中的 <code>contributes</code> 声明与 <code>activate()</code> 中的运行时注册不一致，导致功能异常。推荐使用 <code>contributes: {}</code> 模式，将所有注册放在 <code>activate()</code> 中完成。</p>
+<pre><code>// 推荐: contributes 为空对象，所有注册在 activate 中完成
+window.__pluginExports = {
+  activate(context, api) {
+    api.commands.registerCommand('myPlugin.hello', () => { ... });
+    api.keybindings.registerKeybinding({ ... });
+    api.menus.registerMenuItem({ ... });
+  },
+  contributes: {}
+};</code></pre>
+
+<h2>右键菜单显示命令 ID 而非标题</h2>
+<p>右键菜单中显示的是命令 ID（如 <code>myPlugin.hello</code>）而不是人类可读的标题（如 "Hello"）。由以下原因导致：</p>
+
+<h3>1. commands 缺少 label 字段</h3>
+<p>注册命令时必须提供 <code>label</code> 或 <code>title</code> 字段，否则菜单将显示命令 ID。</p>
+<pre><code>// 错误: 缺少 label
+api.commands.registerCommand('myPlugin.hello', handler);
+
+// 正确: 包含 label
+api.commands.registerCommand('myPlugin.hello', handler);
+// 并在菜单注册时指定标题
+api.menus.registerMenuItem({
+  command: 'myPlugin.hello',
+  label: 'Hello'
+});</code></pre>
+
+<h3>2. 使用 contributes:{} 模式避免不一致</h3>
+<p>当 manifest.json 中 <code>contributes.commands</code> 声明了命令标题，但运行时 <code>api.commands.registerCommand()</code> 又注册了同名命令时，可能导致标题丢失。推荐使用 <code>contributes: {}</code> 模式。</p>
+
+<h3>3. __pluginExports.contributes.menus 配置错误</h3>
+<p>如果使用 <code>contributes</code> 声明菜单，确保 <code>menus</code> 字段格式正确：</p>
+<pre><code>// 正确的 contributes.menus 格式
+contributes: {
+  menus: {
+    'editor/context': [
+      { command: 'myPlugin.hello', when: 'true', group: 'navigation' }
+    ]
+  },
+  commands: [
+    { command: 'myPlugin.hello', title: 'Hello' }
+  ]
+}</code></pre>
+
+<h3>4. CommandRegistry 解析顺序问题</h3>
+<p><code>CommandRegistry</code> 在解析菜单项时，会查找命令的标题。如果命令尚未注册到 <code>CommandRegistry</code>，菜单将显示命令 ID。确保命令注册在菜单注册之前完成。</p>
+<pre><code>// 正确顺序: 先注册命令，再注册菜单
+api.commands.registerCommand('myPlugin.hello', handler);
+api.menus.registerMenuItem({
+  command: 'myPlugin.hello',
+  label: 'Hello'
+});</code></pre>
+
+<h2>后端 API 返回 "No static resource"</h2>
+<p>请求后端 REST API 时返回 "No static resource" 错误，说明请求被静态资源处理器拦截，而非路由到控制器。由以下 5 种原因导致：</p>
+
+<h3>1. component-scan 配置不包含插件包路径</h3>
+<p><code>PluginManager</code> 在加载插件时会执行 Spring 组件扫描，但如果插件的包路径不在扫描范围内，控制器类不会被注册为 Spring Bean。</p>
+<pre><code>// 确保插件包路径在 component-scan 范围内
+// plugin.properties 中指定:
+base-package=com.example.myplugin</code></pre>
+
+<h3>2. Controller 包路径不在扫描范围内</h3>
+<p>控制器类的包路径必须与 <code>plugin.properties</code> 中声明的 <code>base-package</code> 一致或为其子包。</p>
+<pre><code>// plugin.properties
+base-package=com.example.myplugin
+
+// 控制器类必须在扫描范围内
+package com.example.myplugin.controller;  // 子包，OK
+package com.example.other;                 // 不在范围内，不会被扫描</code></pre>
+
+<h3>3. 插件状态不是 ACTIVE</h3>
+<p>只有处于 <code>ACTIVE</code> 状态的插件的控制器才会被注册。通过 <code>GET /api/plugins</code> 检查插件状态。</p>
+<pre><code>// 检查插件状态
+const { data: plugins } = await httpApi.get('/api/plugins');
+const myPlugin = plugins.find(p => p.id === 'my-plugin');
+console.log('Plugin state:', myPlugin?.state);  // 应为 "ACTIVE"</code></pre>
+
+<h3>4. 缺少 @RestController 注解</h3>
+<p>控制器类必须有 <code>@RestController</code> 注解，否则 Spring 不会将其识别为 REST 控制器。</p>
+<pre><code>// 错误: 缺少 @RestController
+@Controller
+@RequestMapping("/api/my-plugin")
+public class MyPluginController { ... }
+
+// 正确: 使用 @RestController
+@RestController
+@RequestMapping("/api/my-plugin")
+public class MyPluginController { ... }</code></pre>
+
+<h3>5. PluginManager 未成功注册 RequestMapping</h3>
+<p><code>PluginManager</code> 通过反射调用 <code>RequestMappingHandlerMapping.detectHandlerMethods()</code> 来注册请求映射。如果注册过程中发生异常（如控制器 Bean 未正确创建），映射不会被注册。</p>
+<p>检查后端日志中是否有 <code>PluginManager</code> 相关的错误信息。</p>
+
+<h2>httpApi 返回数据取不到</h2>
+<p>调用 <code>httpApi.post()</code> 后无法从返回值中获取业务数据。这是因为 <code>httpApi</code> 返回的是 <code>ApiResponse</code> 包装对象，而非原始业务数据。</p>
+
+<h3>ApiResponse 包装结构</h3>
+<p>所有后端 REST API 返回值都经过 <code>ApiResponse</code> 包装：</p>
+<pre><code>// ApiResponse 结构
+{
+  success: boolean,   // 是否成功
+  message: string,    // 消息（成功时为 "success"，失败时为错误信息）
+  data: any          // 实际业务数据
+}</code></pre>
+
+<h3>解包模式</h3>
+<pre><code>// 错误: 直接从 result 读取业务字段
+const result = await httpApi.get('/api/my-plugin/items');
+console.log(result.length);  // undefined，result 是 ApiResponse 不是数组
+
+// 正确: 从 result.data 读取
+const result = await httpApi.get('/api/my-plugin/items');
+if (result.success) {
+  const items = result.data;
+  console.log(items.length);
+}
+
+// 推荐: 解构模式
+const { success, data, message } = await httpApi.post(
+  '/api/my-plugin/items',
+  { name: 'New Item' }
+);
+if (success) {
+  console.log('Created:', data);
+} else {
+  console.error('Error:', message);
+}</code></pre>
+
+<h2>Vue 组件无法渲染</h2>
+<p>插件中注册的 Vue 组件无法正常渲染。由以下 3 种原因导致：</p>
+
+<h3>1. 未配置 @vitejs/plugin-vue2</h3>
+<p>Vite 构建配置中必须使用 <code>@vitejs/plugin-vue2</code> 来编译 Vue 单文件组件（.vue 文件）。</p>
+<pre><code>// vite.config.js
+import vue2 from '@vitejs/plugin-vue2';
+
+export default defineConfig({
+  plugins: [vue2()],
+  build: {
+    lib: {
+      entry: 'web-src/index.js',
+      formats: ['iife'],
+      name: 'PluginExports',
+      fileName: () => 'index.js'
+    },
+    rollupOptions: {
+      external: ['vue', 'vuex']
+    }
+  }
+});</code></pre>
+
+<h3>2. Vue 未声明为 external</h3>
+<p>Vue 和 Vuex 作为外部依赖，通过 <code>window.Vue</code> / <code>window.Vuex</code> 全局访问。如果未在 Vite 构建配置中将它们声明为 external，会导致 Vue 被重复打包，组件无法正确渲染。</p>
+<pre><code>// vite.config.js - 必须声明 external
+rollupOptions: {
+  external: ['vue', 'vuex']
+}</code></pre>
+
+<h3>3. 未通过 __pluginSandbox.api 访问宿主 API</h3>
+<p>插件应通过 <code>window.__pluginSandbox.api</code> 访问宿主 API，而不是直接 import 宿主模块。直接 import 会导致模块解析失败。</p>
+<pre><code>// 错误: 直接 import 宿主模块
+import { commands } from '@host/api';
+
+// 正确: 通过 sandbox 访问
+const { api } = window.__pluginSandbox;
+api.commands.registerCommand('myPlugin.hello', () => { ... });</code></pre>
+
+<h2>快捷键不生效</h2>
+<p>注册的快捷键无法触发对应的命令。由以下 2 种原因导致：</p>
+
+<h3>1. extensionId 缺少 plugin. 前缀</h3>
+<p>插件 ID 在前端会自动加上 <code>plugin.</code> 前缀。快捷键注册的 <code>extensionId</code> 必须使用带前缀的完整 ID。</p>
+<pre><code>// 错误: 缺少 plugin. 前缀
+api.keybindings.registerKeybinding({
+  extensionId: 'my-plugin',  // 错误
+  key: 'Ctrl+Shift+H',
+  command: 'myPlugin.hello'
+});
+
+// 正确: 使用带前缀的完整 ID
+api.keybindings.registerKeybinding({
+  extensionId: 'plugin.my-plugin',  // 正确
+  key: 'Ctrl+Shift+H',
+  command: 'myPlugin.hello'
+});</code></pre>
+
+<h3>2. weight 被其他快捷键覆盖</h3>
+<p>如果多个快捷键绑定了相同的按键组合，<code>weight</code> 较大的快捷键会优先触发。检查是否有其他插件或宿主功能使用了相同的快捷键并设置了更高的 weight。</p>
+<pre><code>// 设置更高的 weight 确保快捷键优先级
+api.keybindings.registerKeybinding({
+  extensionId: 'plugin.my-plugin',
+  key: 'Ctrl+Shift+H',
+  command: 'myPlugin.hello',
+  weight: 100  // 较高的 weight 值
+});</code></pre>
+
+<h2>Webview 面板空白</h2>
+<p>Webview 面板创建后显示空白内容。由以下 3 种原因导致：</p>
+
+<h3>1. 未监听 webview 事件</h3>
+<p>Webview 需要监听 <code>webview-ready</code> 事件后才能发送消息。如果面板创建后立即发送数据，Webview 可能尚未准备好接收。</p>
+<pre><code>// 正确: 监听 ready 事件后发送数据
+const panel = api.webviews.createWebviewPanel('my-webview', {
+  title: 'My Webview',
+  html: generateHTML()
+});
+
+panel.onDidReceiveMessage((message) => {
+  if (message.type === 'webview-ready') {
+    panel.postMessage({ type: 'init-data', data: myData });
+  }
+});</code></pre>
+
+<h3>2. HTML 生成函数返回空内容</h3>
+<p>检查 Webview 的 HTML 生成函数是否返回了有效的 HTML 字符串。确保 HTML 中包含必要的脚本和样式引用。</p>
+<pre><code>// 确保 HTML 不为空
+function generateHTML() {
+  return `&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;style&gt;
+    body { font-family: monospace; padding: 16px; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div id="app"&gt;Loading...&lt;/div&gt;
+  &lt;script&gt;
+    window.addEventListener('message', (event) => {
+      const data = event.data;
+      document.getElementById('app').textContent = JSON.stringify(data);
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;`;
+}</code></pre>
+
+<h3>3. 未处理 webview-html-update 事件</h3>
+<p>如果 Webview 内容需要动态更新，必须正确处理 HTML 更新。使用 <code>panel.updateHtml()</code> 或 <code>panel.webview.html</code> 属性来更新内容。</p>
+<pre><code>// 动态更新 Webview 内容
+function updateWebviewContent(panel, newData) {
+  const html = generateHTML(newData);
+  panel.webview.html = html;
+  // 或者使用 updateHtml 方法（如果可用）
+  // panel.updateHtml(html);
+}</code></pre>
+
+<h2>后端 API 404</h2>
+<p>请求后端 API 时返回 404 Not Found。由以下 4 种原因导致：</p>
+
+<h3>1. component-scan 未覆盖控制器包路径</h3>
+<p>与 "No static resource" 问题类似，控制器包路径必须在 Spring 组件扫描范围内。检查 <code>plugin.properties</code> 中的 <code>base-package</code> 配置。</p>
+
+<h3>2. Controller 路径配置错误</h3>
+<p>确认 <code>@RequestMapping</code> 中的路径与前端请求路径一致。路径格式应为 <code>/api/{plugin-id}/xxx</code>。</p>
+<pre><code>// 确认路径匹配
+// 后端:
+@RequestMapping("/api/my-plugin")
+public class MyPluginController {
+  @GetMapping("/items")
+  public ApiResponse getItems() { ... }
+}
+
+// 前端请求路径应为:
+// GET /api/my-plugin/items
+const result = await httpApi.get('/api/my-plugin/items');</code></pre>
+
+<h3>3. 插件状态不是 ACTIVE</h3>
+<p>只有 <code>ACTIVE</code> 状态的插件的控制器才会被注册。通过 <code>GET /api/plugins</code> 检查插件状态，必要时通过 <code>POST /api/plugins/{id}/start</code> 启动插件。</p>
+
+<h3>4. RequestMapping 未成功注册</h3>
+<p><code>PluginManager</code> 通过反射调用 <code>RequestMappingHandlerMapping.detectHandlerMethods()</code> 注册请求映射。如果注册过程中发生异常，映射不会被注册，导致 404。</p>
+<p>排查步骤：</p>
+<ol>
+<li>检查后端日志中是否有 <code>PluginManager</code> 相关的错误信息</li>
+<li>确认控制器 Bean 已成功创建（检查 <code>ApplicationContext.getBeansOfType(RestController.class)</code>）</li>
+<li>确认 <code>detectHandlerMethods()</code> 调用成功</li>
+<li>检查 <code>RequestMappingHandlerMapping</code> 中是否包含预期的映射</li>
+</ol>
+
+</article>
+</main>
+<script src="../js/main.js"></script>
+</body>
+</html>

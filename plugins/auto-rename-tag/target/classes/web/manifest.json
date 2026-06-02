@@ -1,0 +1,19 @@
+{
+  "id": "auto-rename-tag",
+  "name": "Auto Rename Tag",
+  "version": "2.0.0",
+  "description": "Automatically rename matching HTML/Vue tags when one is renamed",
+  "author": "Editor Team",
+  "activationEvents": ["*"],
+  "contributes": {
+    "commands": [
+      {
+        "id": "autoRenameTag.rename",
+        "title": "Rename Tag",
+        "category": "Auto Rename Tag"
+      }
+    ]
+  },
+  "entry": "index.js",
+  "icon": "default"
+}

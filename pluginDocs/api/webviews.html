@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>api.webviews — OpenCode Plugin Docs</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="logo">Code<span>Editor</span> Plugin Docs</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../guide/overview.html">开发指南</a>
+      <a href="commands.html">API 参考</a>
+      <a href="../faq/common-issues.html">常见问题</a>
+    </nav>
+  </header>
+  <aside class="sidebar">
+    <div class="category">快速开始</div>
+    <div class="category-items">
+      <a href="../index.html">首页</a>
+    </div>
+    <div class="category">开发指南</div>
+    <div class="category-items">
+      <a href="../guide/overview.html">概述与生命周期</a>
+      <a href="../guide/project-structure.html">项目结构</a>
+      <a href="../guide/manifest.html">manifest.json 清单</a>
+      <a href="../guide/plugin-properties.html">plugin.properties</a>
+      <a href="../guide/build-deploy.html">构建与部署</a>
+    </div>
+    <div class="category">前端 API</div>
+    <div class="category-items">
+      <a href="entry-pattern.html">入口文件模式</a>
+      <a href="context.html">context 对象</a>
+      <a href="commands.html">api.commands</a>
+      <a href="window.html">api.window</a>
+      <a href="workspace.html">api.workspace</a>
+      <a href="editor.html">api.editor</a>
+      <a href="languages.html">api.languages</a>
+      <a href="menus.html">api.menus</a>
+      <a href="views.html">api.views</a>
+      <a href="panels.html">api.panels</a>
+      <a href="keybindings.html">api.keybindings</a>
+      <a href="notifications.html">api.notifications</a>
+      <a href="components.html">api.components</a>
+      <a href="themes.html">api.themes</a>
+      <a href="auth.html">api.auth</a>
+      <a href="webviews.html" class="active">api.webviews</a>
+      <a href="terminal.html">api.terminal</a>
+      <a href="event-bus.html">api._eventBus</a>
+      <a href="sandbox.html">window.__pluginSandbox</a>
+    </div>
+    <div class="category">Webview 开发</div>
+    <div class="category-items">
+      <a href="../webview/iframe-mode.html">iframe 隔离模式</a>
+      <a href="../webview/vue-mode.html">原生 Vue 组件模式</a>
+      <a href="../webview/editor-panel.html">编辑器区域面板</a>
+    </div>
+    <div class="category">Java 后端</div>
+    <div class="category-items">
+      <a href="../backend/plugin-entry.html">PluginEntry 接口</a>
+      <a href="../backend/rest-controller.html">REST 控制器</a>
+      <a href="../backend/plugin-management-api.html">插件管理 API</a>
+    </div>
+    <div class="category">枚举与常量</div>
+    <div class="category-items">
+      <a href="../enums/completion-item-kind.html">CompletionItemKind</a>
+      <a href="../enums/diagnostic-severity.html">DiagnosticSeverity</a>
+      <a href="../enums/symbol-kind.html">SymbolKind</a>
+      <a href="../enums/panel-location.html">PanelLocation</a>
+      <a href="../enums/status-bar-position.html">StatusBarPosition</a>
+    </div>
+    <div class="category">常见问题</div>
+    <div class="category-items">
+      <a href="../faq/common-issues.html">常见问题汇总</a>
+    </div>
+  </aside>
+  <main class="content-area">
+    <article>
+      <h1>api.webviews</h1>
+      <p><code>api.webviews</code> 提供 Webview 面板的创建、管理和消息通信能力。Webview 允许插件在编辑器中渲染自定义 HTML 内容，并通过消息机制与宿主通信。</p>
+
+      <h2>API 一览</h2>
+      <table>
+        <thead>
+          <tr><th>方法</th><th>返回值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>createWebviewPanel(viewType, title, options?)</code></td><td>WebviewPanel</td><td>创建 Webview 面板</td></tr>
+          <tr><td><code>registerWebviewViewProvider(viewType, provider)</code></td><td>Disposable</td><td>注册 Webview 视图提供者</td></tr>
+          <tr><td><code>getPanel(id)</code></td><td>WebviewPanel | undefined</td><td>根据 ID 获取面板</td></tr>
+          <tr><td><code>getPanelsByViewType(viewType)</code></td><td>WebviewPanel[]</td><td>根据 viewType 获取面板列表</td></tr>
+        </tbody>
+      </table>
+
+      <h2>createWebviewPanel</h2>
+      <p>创建一个 Webview 面板并返回 WebviewPanel 实例。</p>
+
+      <div class="param-block">
+        <span class="param-name">viewType</span><span class="param-type">String</span>
+        <div class="param-desc">Webview 的视图类型标识符，用于区分不同类型的 Webview 面板。建议使用插件 ID 作为前缀，如 <code>'myPlugin.preview'</code>。</div>
+      </div>
+
+      <div class="param-block">
+        <span class="param-name">title</span><span class="param-type">String</span>
+        <div class="param-desc">面板标题，显示在面板标签页上。</div>
+      </div>
+
+      <div class="param-block">
+        <span class="param-name">options</span><span class="param-type">Object (可选)</span>
+        <div class="param-desc">Webview 配置选项。</div>
+      </div>
+
+      <div class="param-block">
+        <span class="param-name">options.retainContextWhenHidden</span><span class="param-type">Boolean</span>
+        <div class="param-desc">面板隐藏时是否保留上下文。默认 <code>false</code>。设为 <code>true</code> 可避免面板重新显示时重新加载，但会占用更多内存。</div>
+      </div>
+
+      <div class="param-block">
+        <span class="param-name">options.enableScripts</span><span class="param-type">Boolean</span>
+        <div class="param-desc">是否允许 Webview 中执行 JavaScript 脚本。默认 <code>false</code>。设为 <code>true</code> 后 Webview 中的 script 标签才会被执行。</div>
+      </div>
+
+      <div class="param-block">
+        <span class="param-name">options.enableForms</span><span class="param-type">Boolean</span>
+        <div class="param-desc">是否允许 Webview 中的表单交互。默认 <code>false</code>。</div>
+      </div>
+
+      <div class="param-block">
+        <span class="param-name">options.localResourceRoots</span><span class="param-type">String[]</span>
+        <div class="param-desc">允许加载本地资源的根路径数组。未指定时默认只允许插件自身资源路径。</div>
+      </div>
+
+      <h3>createWebviewPanel 示例</h3>
+      <pre><code>function activate(context, api) {
+  const panel = api.webviews.createWebviewPanel(
+    'myPlugin.preview',
+    'Preview',
+    {
+      retainContextWhenHidden: true,
+      enableScripts: true,
+      enableForms: true,
+      localResourceRoots: [context.extensionPath]
+    }
+  );
+
+  panel.webview.html = getWebviewContent();
+
+  // 监听来自 Webview 的消息
+  panel.webview.onDidReceiveMessage((message) => {
+    console.log('收到 Webview 消息:', message);
+    if (message.type === 'save') {
+      handleSave(message.data);
+    }
+  });
+
+  context.subscriptions.add(panel);
+}
+
+function getWebviewContent() {
+  return `&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;style&gt;
+    body { font-family: sans-serif; padding: 16px; }
+    button { padding: 8px 16px; cursor: pointer; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;My Webview&lt;/h1&gt;
+  &lt;button id="saveBtn"&gt;Save&lt;/button&gt;
+  &lt;script&gt;
+    document.getElementById('saveBtn').addEventListener('click', () =&gt; {
+      window.parent.postMessage({
+        type: 'save',
+        data: { content: 'saved content' }
+      }, '*');
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;`;
+}</code></pre>
+
+      <h2>registerWebviewViewProvider</h2>
+      <p>注册一个 Webview 视图提供者，用于在侧边栏等区域提供 Webview 内容。返回 Disposable 对象。</p>
+
+      <div class="param-block">
+        <span class="param-name">viewType</span><span class="param-type">String</span>
+        <div class="param-desc">视图类型标识符，需与 <code>manifest.json</code> 中 views 声明的 id 对应。</div>
+      </div>
+
+      <div class="param-block">
+        <span class="param-name">provider</span><span class="param-type">Object</span>
+        <div class="param-desc">视图提供者对象，必须实现 <code>resolveWebviewView</code> 方法。</div>
+      </div>
+
+      <div class="param-block">
+        <span class="param-name">provider.resolveWebviewView(webview)</span><span class="param-type">Function</span>
+        <div class="param-desc">当视图需要显示时调用，参数为 Webview 实例。在此方法中设置 <code>webview.html</code> 和消息监听。</div>
+      </div>
+
+      <h3>registerWebviewViewProvider 示例</h3>
+      <pre><code>function activate(context, api) {
+  const disposable = api.webviews.registerWebviewViewProvider(
+    'myPlugin.sidebarView',
+    {
+      resolveWebviewView(webview) {
+        webview.html = `&lt;div style="padding: 12px;"&gt;
+          &lt;h3&gt;Sidebar View&lt;/h3&gt;
+          &lt;p&gt;This is a webview in the sidebar.&lt;/p&gt;
+        &lt;/div&gt;`;
+
+        webview.onDidReceiveMessage((msg) => {
+          console.log('Sidebar message:', msg);
+        });
+      }
+    }
+  );
+
+  context.subscriptions.add(disposable);
+}</code></pre>
+
+      <h2>getPanel</h2>
+      <p>根据面板 ID 获取已创建的 WebviewPanel 实例。</p>
+
+      <div class="param-block">
+        <span class="param-name">id</span><span class="param-type">String</span>
+        <div class="param-desc">面板的唯一标识符。</div>
+      </div>
+
+      <div class="param-block">
+        <span class="param-name">返回值</span><span class="param-type">WebviewPanel | undefined</span>
+        <div class="param-desc">找到则返回 WebviewPanel 实例，否则返回 <code>undefined</code>。</div>
+      </div>
+
+      <h3>getPanel 示例</h3>
+      <pre><code>function activate(context, api) {
+  // 创建面板
+  const panel = api.webviews.createWebviewPanel(
+    'myPlugin.preview',
+    'My Preview'
+  );
+
+  // 后续通过 ID 获取面板
+  api.commands.registerCommand('myPlugin.updatePreview', () => {
+    const existing = api.webviews.getPanel(panel.id);
+    if (existing) {
+      existing.webview.html = getUpdatedContent();
+    } else {
+      console.log('面板已关闭');
+    }
+  });
+}</code></pre>
+
+      <h2>getPanelsByViewType</h2>
+      <p>根据 viewType 获取所有匹配的 WebviewPanel 实例。</p>
+
+      <div class="param-block">
+        <span class="param-name">viewType</span><span class="param-type">String</span>
+        <div class="param-desc">视图类型标识符。</div>
+      </div>
+
+      <div class="param-block">
+        <span class="param-name">返回值</span><span class="param-type">WebviewPanel[]</span>
+        <div class="param-desc">匹配 viewType 的面板数组，可能为空数组。</div>
+      </div>
+
+      <h3>getPanelsByViewType 示例</h3>
+      <pre><code>function activate(context, api) {
+  // 创建多个同类型面板
+  api.webviews.createWebviewPanel('myPlugin.doc', 'Doc 1');
+  api.webviews.createWebviewPanel('myPlugin.doc', 'Doc 2');
+
+  // 获取所有同类型面板
+  api.commands.registerCommand('myPlugin.refreshAllDocs', () => {
+    const panels = api.webviews.getPanelsByViewType('myPlugin.doc');
+    panels.forEach(p => {
+      p.webview.html = getRefreshedContent();
+    });
+    console.log('已刷新', panels.length, '个文档面板');
+  });
+}</code></pre>
+
+      <h2>WebviewPanel 对象</h2>
+      <p><code>createWebviewPanel</code> 返回的 WebviewPanel 实例包含以下属性和方法。</p>
+
+      <table>
+        <thead>
+          <tr><th>属性/方法</th><th>类型</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>String</td><td>面板的唯一标识符</td></tr>
+          <tr><td><code>viewType</code></td><td>String</td><td>面板的视图类型</td></tr>
+          <tr><td><code>title</code></td><td>String</td><td>面板标题，可读写</td></tr>
+          <tr><td><code>visible</code></td><td>Boolean</td><td>面板是否可见（只读）</td></tr>
+          <tr><td><code>active</code></td><td>Boolean</td><td>面板是否为当前激活面板（只读）</td></tr>
+          <tr><td><code>webview</code></td><td>Webview</td><td>Webview 实例，用于设置 HTML 和消息通信</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Webview 对象</h3>
+      <table>
+        <thead>
+          <tr><th>属性/方法</th><th>类型</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>html</code></td><td>String</td><td>Webview 的 HTML 内容，设置后立即渲染</td></tr>
+          <tr><td><code>options</code></td><td>Object</td><td>Webview 配置选项（只读）</td></tr>
+          <tr><td><code>postMessage(message)</code></td><td>void</td><td>向 Webview 发送消息</td></tr>
+          <tr><td><code>onDidReceiveMessage(callback)</code></td><td>Disposable</td><td>监听来自 Webview 的消息</td></tr>
+        </tbody>
+      </table>
+
+      <h2>完整示例：双向通信 Webview</h2>
+      <pre><code>function activate(context, api) {
+  let counter = 0;
+
+  // 创建 Webview 面板
+  const panel = api.webviews.createWebviewPanel(
+    'myPlugin.counter',
+    'Counter',
+    {
+      enableScripts: true,
+      retainContextWhenHidden: true
+    }
+  );
+
+  // 设置初始 HTML
+  panel.webview.html = getCounterHtml(counter);
+
+  // 监听来自 Webview 的消息
+  panel.webview.onDidReceiveMessage((message) => {
+    switch (message.type) {
+      case 'increment':
+        counter++;
+        panel.webview.postMessage({ type: 'update', value: counter });
+        break;
+      case 'decrement':
+        counter--;
+        panel.webview.postMessage({ type: 'update', value: counter });
+        break;
+      case 'reset':
+        counter = 0;
+        panel.webview.postMessage({ type: 'update', value: counter });
+        break;
+      case 'close':
+        panel.dispose();
+        break;
+    }
+  });
+
+  context.subscriptions.add(panel);
+
+  // 注册命令：向 Webview 发送数据
+  context.subscriptions.add(
+    api.commands.registerCommand('myPlugin.sendToWebview', () => {
+      if (panel.visible) {
+        panel.webview.postMessage({
+          type: 'notification',
+          text: '来自宿主的消息'
+        });
+      }
+    })
+  );
+}
+
+function getCounterHtml(initialValue) {
+  return `&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;style&gt;
+    body {
+      font-family: 'JetBrains Mono', monospace;
+      padding: 20px;
+      text-align: center;
+    }
+    .counter { font-size: 48px; margin: 20px 0; }
+    button {
+      padding: 8px 20px;
+      margin: 0 4px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h2&gt;Counter&lt;/h2&gt;
+  &lt;div class="counter" id="value"&gt;${initialValue}&lt;/div&gt;
+  &lt;button id="dec"&gt;-&lt;/button&gt;
+  &lt;button id="reset"&gt;Reset&lt;/button&gt;
+  &lt;button id="inc"&gt;+&lt;/button&gt;
+  &lt;div id="notification"&gt;&lt;/div&gt;
+  &lt;script&gt;
+    const valueEl = document.getElementById('value');
+    const notifEl = document.getElementById('notification');
+
+    document.getElementById('inc').addEventListener('click', () =&gt; {
+      window.parent.postMessage({ type: 'increment' }, '*');
+    });
+    document.getElementById('dec').addEventListener('click', () =&gt; {
+      window.parent.postMessage({ type: 'decrement' }, '*');
+    });
+    document.getElementById('reset').addEventListener('click', () =&gt; {
+      window.parent.postMessage({ type: 'reset' }, '*');
+    });
+
+    window.addEventListener('message', (event) =&gt; {
+      const msg = event.data;
+      if (msg.type === 'update') {
+        valueEl.textContent = msg.value;
+      } else if (msg.type === 'notification') {
+        notifEl.textContent = msg.text;
+        setTimeout(() =&gt; { notifEl.textContent = ''; }, 3000);
+      }
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;`;
+}
+
+function deactivate() {}
+
+window.__pluginExports = { activate, deactivate, contributes: {} };</code></pre>
+    </article>
+  </main>
+  <script src="../js/main.js"></script>
+</body>
+</html>

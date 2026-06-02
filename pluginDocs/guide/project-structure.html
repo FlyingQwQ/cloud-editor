@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>项目结构 — 云端插件开发文档</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header class="site-header">
+<div class="logo">Code<span>Editor</span> Plugin Docs</div>
+<nav>
+<a href="../index.html">首页</a>
+<a href="overview.html">开发指南</a>
+<a href="../api/commands.html">API 参考</a>
+<a href="../faq/common-issues.html">常见问题</a>
+</nav>
+</header>
+<aside class="sidebar">
+<div class="category">快速开始</div>
+<div class="category-items">
+<a href="../index.html">首页</a>
+</div>
+<div class="category">开发指南</div>
+<div class="category-items">
+<a href="overview.html">概述与生命周期</a>
+<a href="project-structure.html" class="active">项目结构</a>
+<a href="manifest.html">manifest.json 清单</a>
+<a href="plugin-properties.html">plugin.properties</a>
+<a href="build-deploy.html">构建与部署</a>
+</div>
+<div class="category">前端 API</div>
+<div class="category-items">
+<a href="../api/entry-pattern.html">入口文件模式</a>
+<a href="../api/context.html">context 对象</a>
+<a href="../api/commands.html">api.commands</a>
+<a href="../api/window.html">api.window</a>
+<a href="../api/workspace.html">api.workspace</a>
+<a href="../api/editor.html">api.editor</a>
+<a href="../api/languages.html">api.languages</a>
+<a href="../api/menus.html">api.menus</a>
+<a href="../api/views.html">api.views</a>
+<a href="../api/panels.html">api.panels</a>
+<a href="../api/keybindings.html">api.keybindings</a>
+<a href="../api/notifications.html">api.notifications</a>
+<a href="../api/components.html">api.components</a>
+<a href="../api/themes.html">api.themes</a>
+<a href="../api/auth.html">api.auth</a>
+<a href="../api/webviews.html">api.webviews</a>
+<a href="../api/terminal.html">api.terminal</a>
+<a href="../api/event-bus.html">api._eventBus</a>
+<a href="../api/sandbox.html">window.__pluginSandbox</a>
+</div>
+<div class="category">Webview 开发</div>
+<div class="category-items">
+<a href="../webview/iframe-mode.html">iframe 隔离模式</a>
+<a href="../webview/vue-mode.html">原生 Vue 组件模式</a>
+<a href="../webview/editor-panel.html">编辑器区域面板</a>
+</div>
+<div class="category">Java 后端</div>
+<div class="category-items">
+<a href="../backend/plugin-entry.html">PluginEntry 接口</a>
+<a href="../backend/rest-controller.html">REST 控制器</a>
+<a href="../backend/plugin-management-api.html">插件管理 API</a>
+</div>
+<div class="category">枚举与常量</div>
+<div class="category-items">
+<a href="../enums/completion-item-kind.html">CompletionItemKind</a>
+<a href="../enums/diagnostic-severity.html">DiagnosticSeverity</a>
+<a href="../enums/symbol-kind.html">SymbolKind</a>
+<a href="../enums/panel-location.html">PanelLocation</a>
+<a href="../enums/status-bar-position.html">StatusBarPosition</a>
+</div>
+<div class="category">常见问题</div>
+<div class="category-items">
+<a href="../faq/common-issues.html">常见问题汇总</a>
+</div>
+</aside>
+<main class="content-area">
+<article>
+<h1>项目结构</h1>
+<p>插件项目有两种结构模式：混合插件（Java + JS）和纯前端插件。两者的区别在于是否包含 Java 后端代码。纯前端插件使用 <code>EmptyPluginEntry</code> 作为后端入口，无需编写任何 Java 类。</p>
+
+<h2>混合插件（Java + JS）</h2>
+<p>混合插件同时包含 Java 后端和 JavaScript 前端，适合需要后端服务（REST API、数据库、文件系统操作等）的插件。典型示例：ai-agent、git-diff。</p>
+<pre><code>my-plugin/
+├── pom.xml                              # Maven 构建配置
+├── src/
+│   └── main/
+│       ├── java/com/editor/extensions/my/
+│       │   ├── MyPluginEntry.java       # 实现 PluginEntry 接口
+│       │   ├── MyModule.java            # Spring 模块配置
+│       │   ├── controller/
+│       │   │   └── MyController.java    # REST 控制器
+│       │   ├── service/
+│       │   │   └── MyService.java       # 业务服务
+│       │   ├── mapper/
+│       │   │   └── MyMapper.java        # MyBatis Mapper
+│       │   ├── entity/
+│       │   │   └── MyEntity.java        # 数据实体
+│       │   └── dto/
+│       │       └── MyRequest.java       # 请求 DTO
+│       └── resources/
+│           └── META-INF/
+│               └── plugin.properties    # 插件元数据
+├── web-src/                             # 前端源码
+│   ├── index.js                         # 入口文件
+│   ├── manifest.json                    # 插件清单
+│   ├── package.json                     # NPM 依赖（仅构建时）
+│   ├── vite.config.js                   # Vite 构建配置
+│   └── components/                      # Vue 组件
+│       └── MyPanel.vue
+└── web/                                 # 构建输出（自动生成）
+    ├── index.js                         # IIFE 打包产物
+    ├── manifest.json                    # 复制的清单
+    └── style.css                        # 提取的 CSS</code></pre>
+
+<table>
+<thead><tr><th>文件/目录</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><code>pom.xml</code></td><td>Maven 构建配置。继承 <code>editor-plugin-parent</code>，声明插件元数据属性（plugin.id、plugin.main-class 等）和依赖。parent POM 会自动执行前端构建、生成 plugin.properties、打包 JAR。</td></tr>
+<tr><td><code>src/main/java/.../MyPluginEntry.java</code></td><td>Java 后端入口类，实现 <code>PluginEntry</code> 接口。在 <code>onStart(PluginContext)</code> 中执行初始化逻辑。PluginManager 加载 JAR 后会调用此类的 <code>onStart()</code> 方法。</td></tr>
+<tr><td><code>src/main/java/.../controller/</code></td><td>Spring REST 控制器目录。控制器类必须有 <code>@RestController</code> 注解，路径建议以 <code>/api/{plugin-id}/</code> 开头。必须在 <code>plugin.component-scan</code> 指定的包路径下。</td></tr>
+<tr><td><code>src/main/java/.../service/</code></td><td>Spring 服务层。业务逻辑类，使用 <code>@Service</code> 注解。可注入宿主 Spring beans（如 DataSource、RestTemplate 等）。</td></tr>
+<tr><td><code>src/main/java/.../mapper/</code></td><td>MyBatis Mapper 接口目录。插件使用独立的 SQLite 数据源（通过 <code>PluginContext.getDataSource()</code> 获取）。必须在 <code>plugin.mapper-scan</code> 指定的包路径下。</td></tr>
+<tr><td><code>src/main/java/.../entity/</code></td><td>数据实体类。与 MyBatis Mapper 配合使用，映射 SQLite 表结构。</td></tr>
+<tr><td><code>src/main/java/.../dto/</code></td><td>请求/响应 DTO 类。用于 REST API 的请求体和响应体封装。</td></tr>
+<tr><td><code>src/main/resources/META-INF/plugin.properties</code></td><td>插件元数据配置文件。声明 plugin.id、plugin.name、plugin.main-class 等属性。由 parent POM 从 pom.xml 属性自动生成，也可手动编写。</td></tr>
+<tr><td><code>web-src/index.js</code></td><td>前端入口文件。导出 <code>window.__pluginExports</code> 对象，包含 <code>activate</code>、<code>deactivate</code>、<code>contributes</code> 三个字段。Vite 将此文件打包为 IIFE 格式。</td></tr>
+<tr><td><code>web-src/manifest.json</code></td><td>前端插件清单。声明插件 ID、名称、版本、激活事件、贡献点等。构建后复制到 <code>web/</code> 目录，前端通过 <code>/api/plugins/{id}/manifest</code> 加载。</td></tr>
+<tr><td><code>web-src/package.json</code></td><td>NPM 依赖声明（仅构建时使用）。包含 Vite、@vitejs/plugin-vue2 等开发依赖。运行时不需要 node_modules。</td></tr>
+<tr><td><code>web-src/vite.config.js</code></td><td>Vite 构建配置。核心设置：IIFE 格式输出、Vue 外部依赖、manifest 复制插件、输出到 <code>../web</code> 目录。</td></tr>
+<tr><td><code>web-src/components/</code></td><td>Vue 单文件组件目录。包含面板、视图等 UI 组件。使用 Vue 2 语法，通过 <code>@vitejs/plugin-vue2</code> 编译。</td></tr>
+<tr><td><code>web/index.js</code></td><td>Vite 构建产物（IIFE 格式）。PluginModuleLoader 加载此文件，通过 <code>new Function()</code> 执行，从 <code>window.__pluginExports</code> 读取导出。</td></tr>
+<tr><td><code>web/manifest.json</code></td><td>从 <code>web-src/manifest.json</code> 复制而来。前端通过 HTTP API 获取此文件来注册扩展。</td></tr>
+<tr><td><code>web/style.css</code></td><td>Vite 构建提取的 CSS 文件。插件面板/视图的样式。宿主通过 <code>/api/plugins/{id}/web/style.css</code> 加载。</td></tr>
+</tbody>
+</table>
+
+<h2>纯前端插件</h2>
+<p>纯前端插件不需要 Java 后端代码，所有功能通过 JavaScript 前端实现。使用 <code>com.editor.plugin.EmptyPluginEntry</code> 作为后端入口类。典型示例：test-plugin、auto-rename-tag、vue-highlight、markdown-preview。</p>
+<pre><code>my-plugin/
+├── pom.xml                              # Maven 构建配置（main-class=EmptyPluginEntry）
+├── src/
+│   └── main/
+│       └── resources/
+│           └── META-INF/
+│               └── plugin.properties    # plugin.main-class=EmptyPluginEntry
+├── web-src/                             # 前端源码
+│   ├── index.js                         # 入口文件
+│   ├── manifest.json                    # 插件清单
+│   ├── package.json                     # NPM 依赖（仅构建时）
+│   ├── vite.config.js                   # Vite 构建配置
+│   └── components/                      # Vue 组件
+│       └── MyPanel.vue
+└── web/                                 # 构建输出（自动生成）
+    ├── index.js                         # IIFE 打包产物
+    ├── manifest.json                    # 复制的清单
+    └── style.css                        # 提取的 CSS</code></pre>
+
+<table>
+<thead><tr><th>文件/目录</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><code>pom.xml</code></td><td>Maven 构建配置。继承 <code>editor-plugin-parent</code>，<code>plugin.main-class</code> 设置为 <code>com.editor.plugin.EmptyPluginEntry</code>。无需 Java 代码，JAR 仅包含 web 资源和 META-INF。</td></tr>
+<tr><td><code>src/main/resources/META-INF/plugin.properties</code></td><td>插件元数据。关键区别：<code>plugin.main-class=com.editor.plugin.EmptyPluginEntry</code>，<code>plugin.component-scan</code> 和 <code>plugin.mapper-scan</code> 为空。PluginManager 仍会加载此 JAR，但后端不执行任何自定义逻辑。</td></tr>
+<tr><td><code>web-src/index.js</code></td><td>前端入口文件。导出 <code>window.__pluginExports</code> 对象。所有功能注册在 <code>activate()</code> 函数中完成。</td></tr>
+<tr><td><code>web-src/manifest.json</code></td><td>前端插件清单。声明插件 ID、激活事件、贡献点等。纯前端插件通常使用 <code>"activationEvents": ["*"]</code>（启动时激活）。</td></tr>
+<tr><td><code>web-src/package.json</code></td><td>NPM 依赖声明。纯前端插件可能不需要 Vue（如 vue-highlight 仅提供语言定义），此时 <code>vite.config.js</code> 不使用 <code>vue2</code> 插件。</td></tr>
+<tr><td><code>web-src/vite.config.js</code></td><td>Vite 构建配置。不使用 Vue 组件的插件无需 <code>vue2</code> 插件，但仍需 IIFE 格式输出和 manifest 复制。</td></tr>
+<tr><td><code>web-src/components/</code></td><td>Vue 组件目录（可选）。不使用 Vue 组件的插件（如 vue-highlight）可以没有此目录。</td></tr>
+<tr><td><code>web/index.js</code></td><td>IIFE 打包产物。前端加载和执行方式与混合插件完全相同。</td></tr>
+<tr><td><code>web/manifest.json</code></td><td>复制的清单文件。前端通过 HTTP API 获取。</td></tr>
+<tr><td><code>web/style.css</code></td><td>提取的 CSS 文件。不使用 Vue 组件的插件可能没有此文件。</td></tr>
+</tbody>
+</table>
+
+<div class="callout info">
+<div class="callout-title">[i] 两种模式的共同点</div>
+<ul>
+<li>两者都需要 <code>pom.xml</code> 继承 <code>editor-plugin-parent</code>，最终打包为 JAR 文件</li>
+<li>两者都需要 <code>web-src/</code> 目录和 <code>manifest.json</code>，前端加载机制完全相同</li>
+<li>两者都需要 <code>META-INF/plugin.properties</code>，后端 PluginManager 扫描此文件来识别插件</li>
+<li>纯前端插件只是将 <code>plugin.main-class</code> 设为 <code>EmptyPluginEntry</code>，后端不做任何自定义操作</li>
+<li>JAR 部署到 <code>plugins/</code> 目录后，PluginWatcher 自动检测变化并热加载</li>
+</ul>
+</div>
+
+<div class="callout danger">
+<div class="callout-title">[!] 注意</div>
+<ul>
+<li><code>web/</code> 目录是构建输出，不要手动编辑其中的文件。每次 <code>npm run build</code> 或 <code>mvn clean package</code> 会清空并重新生成</li>
+<li><code>web-src/node_modules/</code> 仅在构建时使用，不会打包进 JAR。parent POM 在构建阶段自动执行 <code>npm install</code></li>
+<li>纯前端插件的 <code>src/main/java</code> 目录不存在，JAR 中没有 <code>.class</code> 文件（只有 <code>web/</code> 和 <code>META-INF/</code>）</li>
+<li>混合插件的 Java 类必须使用 <code>provided</code> scope 的依赖（宿主已提供 Spring Boot、MyBatis Plus 等），避免 JAR 中包含重复依赖</li>
+</ul>
+</div>
+
+</article>
+</main>
+<script src="../js/main.js"></script>
+</body>
+</html>

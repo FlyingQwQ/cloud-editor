@@ -1,0 +1,230 @@
+/* Theme System - CSS Variables */
+
+/* One Dark Pro Theme (Default) */
+:root,
+[data-theme="oneDark"] {
+  /* Background colors */
+  --bg-primary: #282c34;
+  --bg-secondary: #21252b;
+  --bg-tertiary: #1e2127;
+  --bg-hover: #2c313a;
+  --bg-active: #3a3f4b;
+  --bg-input: #1e2127;
+
+  /* Border colors */
+  --border-primary: #181a1f;
+  --border-secondary: #3e4451;
+
+  /* Text colors */
+  --text-primary: #abb2bf;
+  --text-secondary: #5c6370;
+  --text-tertiary: #4c566a;
+  --text-muted: #4c566a;
+
+  /* Accent colors */
+  --accent-primary: #61afef;
+  --accent-secondary: #56b6c2;
+  --accent-success: #98c379;
+  --accent-warning: #e5c07b;
+  --accent-error: #e06c75;
+  --accent-purple: #c678dd;
+
+  /* Scrollbar */
+  --scrollbar-bg: #282c34;
+  --scrollbar-thumb: #4e5666;
+  --scrollbar-thumb-hover: #5c6370;
+
+  /* Selection */
+  --selection-bg: #3e4451;
+}
+
+/* Dracula Theme */
+[data-theme="dracula"] {
+  /* Background colors */
+  --bg-primary: #282a36;
+  --bg-secondary: #21222c;
+  --bg-tertiary: #191a21;
+  --bg-hover: #44475a;
+  --bg-active: #44475a;
+  --bg-input: #1e1f26;
+
+  /* Border colors */
+  --border-primary: #191a21;
+  --border-secondary: #44475a;
+
+  /* Text colors */
+  --text-primary: #f8f8f2;
+  --text-secondary: #6272a4;
+  --text-tertiary: #50fa7b;
+  --text-muted: #6272a4;
+
+  /* Accent colors */
+  --accent-primary: #8be9fd;
+  --accent-secondary: #50fa7b;
+  --accent-success: #50fa7b;
+  --accent-warning: #ffb86c;
+  --accent-error: #ff5555;
+  --accent-purple: #bd93f9;
+
+  /* Scrollbar */
+  --scrollbar-bg: #282a36;
+  --scrollbar-thumb: #44475a;
+  --scrollbar-thumb-hover: #6272a4;
+
+  /* Selection */
+  --selection-bg: #44475a;
+}
+
+/* Light Theme */
+[data-theme="light"] {
+  /* Background colors */
+  --bg-primary: #ffffff;
+  --bg-secondary: #f3f3f3;
+  --bg-tertiary: #e8e8e8;
+  --bg-hover: #e0e0e0;
+  --bg-active: #d0d0d0;
+  --bg-input: #ffffff;
+
+  /* Border colors */
+  --border-primary: #e0e0e0;
+  --border-secondary: #c0c0c0;
+
+  /* Text colors */
+  --text-primary: #333333;
+  --text-secondary: #666666;
+  --text-tertiary: #999999;
+  --text-muted: #999999;
+
+  /* Accent colors */
+  --accent-primary: #0066cc;
+  --accent-secondary: #0088aa;
+  --accent-success: #28a745;
+  --accent-warning: #e5c07b;
+  --accent-error: #dc3545;
+  --accent-purple: #9b59b6;
+
+  /* Scrollbar */
+  --scrollbar-bg: #f3f3f3;
+  --scrollbar-thumb: #c0c0c0;
+  --scrollbar-thumb-hover: #a0a0a0;
+
+  /* Selection */
+  --selection-bg: #b3d7ff;
+}
+
+/* Monokai Theme */
+[data-theme="monokai"] {
+  /* Background colors */
+  --bg-primary: #272822;
+  --bg-secondary: #1e1f1c;
+  --bg-tertiary: #1a1b18;
+  --bg-hover: #3e3d32;
+  --bg-active: #49483e;
+  --bg-input: #1e1f1c;
+
+  /* Border colors */
+  --border-primary: #1a1b18;
+  --border-secondary: #49483e;
+
+  /* Text colors */
+  --text-primary: #f8f8f2;
+  --text-secondary: #75715e;
+  --text-tertiary: #a6e22e;
+  --text-muted: #75715e;
+
+  /* Accent colors */
+  --accent-primary: #66d9ef;
+  --accent-secondary: #a6e22e;
+  --accent-success: #a6e22e;
+  --accent-warning: #e6db74;
+  --accent-error: #f92672;
+  --accent-purple: #ae81ff;
+
+  /* Scrollbar */
+  --scrollbar-bg: #272822;
+  --scrollbar-thumb: #49483e;
+  --scrollbar-thumb-hover: #75715e;
+
+  /* Selection */
+  --selection-bg: #49483e;
+}
+
+/* GitHub Dark Theme */
+[data-theme="github"] {
+  /* Background colors */
+  --bg-primary: #0d1117;
+  --bg-secondary: #161b22;
+  --bg-tertiary: #21262d;
+  --bg-hover: #1f6feb33;
+  --bg-active: #388bfd26;
+  --bg-input: #0d1117;
+
+  /* Border colors */
+  --border-primary: #30363d;
+  --border-secondary: #21262d;
+
+  /* Text colors */
+  --text-primary: #c9d1d9;
+  --text-secondary: #8b949e;
+  --text-tertiary: #6e7681;
+  --text-muted: #6e7681;
+
+  /* Accent colors */
+  --accent-primary: #58a6ff;
+  --accent-secondary: #3fb950;
+  --accent-success: #3fb950;
+  --accent-warning: #d29922;
+  --accent-error: #f85149;
+  --accent-purple: #a371ba;
+
+  /* Scrollbar */
+  --scrollbar-bg: #0d1117;
+  --scrollbar-thumb: #30363d;
+  --scrollbar-thumb-hover: #484f58;
+
+  /* Selection */
+  --selection-bg: #3392ff40;
+}
+
+/* High Contrast Theme */
+[data-theme="highContrast"] {
+  /* Background colors - pure black */
+  --bg-primary: #000000;
+  --bg-secondary: #000000;
+  --bg-tertiary: #0a0a0a;
+  --bg-hover: #1a1a1a;
+  --bg-active: #2a2a2a;
+  --bg-input: #000000;
+
+  /* Border colors - bright yellow for maximum visibility */
+  --border-primary: #ffff00;
+  --border-secondary: #808000;
+
+  /* Text colors - pure white for maximum contrast */
+  --text-primary: #ffffff;
+  --text-secondary: #ffff00;
+  --text-tertiary: #00ff00;
+  --text-muted: #808080;
+
+  /* Accent colors - bright, high visibility colors */
+  --accent-primary: #ffff00;
+  --accent-secondary: #00ff00;
+  --accent-success: #00ff00;
+  --accent-warning: #ffff00;
+  --accent-error: #ff0000;
+  --accent-purple: #ff00ff;
+
+  /* Scrollbar - bright yellow */
+  --scrollbar-bg: #000000;
+  --scrollbar-thumb: #ffff00;
+  --scrollbar-thumb-hover: #ffffff;
+
+  /* Selection - bright cyan */
+  --selection-bg: #00ffff;
+
+  /* Additional high contrast specific */
+  --color-error: #ff0000;
+  --color-warning: #ffff00;
+  --color-info: #00ffff;
+  --color-success: #00ff00;
+}

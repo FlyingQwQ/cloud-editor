@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>api.themes — OpenCode Plugin Docs</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="logo">Code<span>Editor</span> Plugin Docs</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../guide/overview.html">开发指南</a>
+      <a href="commands.html">API 参考</a>
+      <a href="../faq/common-issues.html">常见问题</a>
+    </nav>
+  </header>
+  <aside class="sidebar">
+    <div class="category">快速开始</div>
+    <div class="category-items">
+      <a href="../index.html">首页</a>
+    </div>
+    <div class="category">开发指南</div>
+    <div class="category-items">
+      <a href="../guide/overview.html">概述与生命周期</a>
+      <a href="../guide/project-structure.html">项目结构</a>
+      <a href="../guide/manifest.html">manifest.json 清单</a>
+      <a href="../guide/plugin-properties.html">plugin.properties</a>
+      <a href="../guide/build-deploy.html">构建与部署</a>
+    </div>
+    <div class="category">前端 API</div>
+    <div class="category-items">
+      <a href="entry-pattern.html">入口文件模式</a>
+      <a href="context.html">context 对象</a>
+      <a href="commands.html">api.commands</a>
+      <a href="window.html">api.window</a>
+      <a href="workspace.html">api.workspace</a>
+      <a href="editor.html">api.editor</a>
+      <a href="languages.html">api.languages</a>
+      <a href="menus.html">api.menus</a>
+      <a href="views.html">api.views</a>
+      <a href="panels.html">api.panels</a>
+      <a href="keybindings.html">api.keybindings</a>
+      <a href="notifications.html">api.notifications</a>
+      <a href="components.html">api.components</a>
+      <a href="themes.html" class="active">api.themes</a>
+      <a href="auth.html">api.auth</a>
+      <a href="webviews.html">api.webviews</a>
+      <a href="terminal.html">api.terminal</a>
+      <a href="event-bus.html">api._eventBus</a>
+      <a href="sandbox.html">window.__pluginSandbox</a>
+    </div>
+    <div class="category">Webview 开发</div>
+    <div class="category-items">
+      <a href="../webview/iframe-mode.html">iframe 隔离模式</a>
+      <a href="../webview/vue-mode.html">原生 Vue 组件模式</a>
+      <a href="../webview/editor-panel.html">编辑器区域面板</a>
+    </div>
+    <div class="category">Java 后端</div>
+    <div class="category-items">
+      <a href="../backend/plugin-entry.html">PluginEntry 接口</a>
+      <a href="../backend/rest-controller.html">REST 控制器</a>
+      <a href="../backend/plugin-management-api.html">插件管理 API</a>
+    </div>
+    <div class="category">枚举与常量</div>
+    <div class="category-items">
+      <a href="../enums/completion-item-kind.html">CompletionItemKind</a>
+      <a href="../enums/diagnostic-severity.html">DiagnosticSeverity</a>
+      <a href="../enums/symbol-kind.html">SymbolKind</a>
+      <a href="../enums/panel-location.html">PanelLocation</a>
+      <a href="../enums/status-bar-position.html">StatusBarPosition</a>
+    </div>
+    <div class="category">常见问题</div>
+    <div class="category-items">
+      <a href="../faq/common-issues.html">常见问题汇总</a>
+    </div>
+  </aside>
+  <main class="content-area">
+    <article>
+      <h1>api.themes</h1>
+      <p><code>api.themes</code> 提供颜色主题的注册、查询和切换能力。插件可以注册自定义颜色主题，监听主题变化，以及获取当前激活的主题信息。</p>
+
+      <h2>API 一览</h2>
+      <table>
+        <thead>
+          <tr><th>方法</th><th>返回值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>registerColorTheme(theme)</code></td><td>Disposable</td><td>注册自定义颜色主题</td></tr>
+          <tr><td><code>getThemes()</code></td><td>Array</td><td>获取所有已注册的主题列表</td></tr>
+          <tr><td><code>getActiveTheme()</code></td><td>Object</td><td>获取当前激活的主题对象</td></tr>
+          <tr><td><code>setActiveTheme(id)</code></td><td>void</td><td>切换到指定 ID 的主题</td></tr>
+          <tr><td><code>onDidChangeActiveTheme(callback)</code></td><td>Disposable</td><td>监听激活主题变化事件</td></tr>
+        </tbody>
+      </table>
+
+      <h2>registerColorTheme</h2>
+      <p>注册一个自定义颜色主题，返回 Disposable 对象用于清理。</p>
+
+      <div class="param-block">
+        <span class="param-name">theme</span><span class="param-type">Object</span>
+        <div class="param-desc">主题定义对象，包含以下属性：</div>
+      </div>
+
+      <div class="param-block">
+        <span class="param-name">theme.id</span><span class="param-type">String</span>
+        <div class="param-desc">主题的唯一标识符，如 <code>'my-plugin.dark-theme'</code>。</div>
+      </div>
+
+      <div class="param-block">
+        <span class="param-name">theme.label / theme.name</span><span class="param-type">String</span>
+        <div class="param-desc">主题的显示名称，在主题选择器中展示。支持 <code>label</code> 或 <code>name</code> 字段。</div>
+      </div>
+
+      <div class="param-block">
+        <span class="param-name">theme.type</span><span class="param-type">ColorThemeType</span>
+        <div class="param-desc">主题类型，决定主题的基础色调。取值见 <code>ColorThemeType</code> 枚举。</div>
+      </div>
+
+      <div class="param-block">
+        <span class="param-name">theme.colors</span><span class="param-type">Object</span>
+        <div class="param-desc">UI 颜色映射表。键为颜色标识符（如 <code>'editor.background'</code>），值为 CSS 颜色值。</div>
+      </div>
+
+      <div class="param-block">
+        <span class="param-name">theme.tokenColors</span><span class="param-type">Array</span>
+        <div class="param-desc">语法高亮 Token 颜色规则数组。每条规则包含 <code>scope</code>（作用域）和 <code>settings</code>（前景色、字体样式等）。</div>
+      </div>
+
+      <div class="param-block">
+        <span class="param-name">theme.semanticTokenColors</span><span class="param-type">Object</span>
+        <div class="param-desc">语义 Token 颜色映射表。键为语义 Token 类型，值为颜色对象。</div>
+      </div>
+
+      <div class="param-block">
+        <span class="param-name">theme.uiTheme</span><span class="param-type">String</span>
+        <div class="param-desc">UI 主题标识，用于编辑器整体外观切换。</div>
+      </div>
+
+      <div class="param-block">
+        <span class="param-name">theme.extensionId</span><span class="param-type">String</span>
+        <div class="param-desc">注册该主题的扩展 ID。</div>
+      </div>
+
+      <h3>registerColorTheme 示例</h3>
+      <pre><code>function activate(context, api) {
+  const disposable = api.themes.registerColorTheme({
+    id: 'my-plugin.midnight-blue',
+    label: 'Midnight Blue',
+    type: 'dark',
+    colors: {
+      'editor.background': '#0d1b2a',
+      'editor.foreground': '#e0e1dd',
+      'editor.lineHighlightBackground': '#1b2838',
+      'editor.selectionBackground': '#415a77',
+      'editorCursor.foreground': '#778da9',
+      'editorWhitespace.foreground': '#415a7788',
+      'editorIndentGuide.background': '#1b2838',
+      'editorLineNumber.foreground': '#415a77',
+      'editorLineNumber.activeForeground': '#778da9',
+      'sideBar.background': '#0d1b2a',
+      'sideBar.foreground': '#e0e1dd',
+      'activityBar.background': '#0a1628',
+      'activityBar.foreground': '#778da9',
+      'statusBar.background': '#0a1628',
+      'statusBar.foreground': '#778da9',
+      'titleBar.activeBackground': '#0a1628',
+      'titleBar.activeForeground': '#e0e1dd',
+      'input.background': '#1b2838',
+      'input.foreground': '#e0e1dd',
+      'input.border': '#415a77',
+      'dropdown.background': '#1b2838',
+      'dropdown.foreground': '#e0e1dd',
+      'dropdown.border': '#415a77',
+      'button.background': '#415a77',
+      'button.foreground': '#e0e1dd',
+      'list.hoverBackground': '#1b2838',
+      'list.activeSelectionBackground': '#415a77',
+      'list.activeSelectionForeground': '#e0e1dd',
+      'tab.activeBackground': '#0d1b2a',
+      'tab.activeForeground': '#e0e1dd',
+      'tab.inactiveBackground': '#0a1628',
+      'tab.inactiveForeground': '#778da9',
+      'panel.background': '#0d1b2a',
+      'panel.border': '#415a77'
+    },
+    tokenColors: [
+      {
+        scope: 'comment',
+        settings: {
+          foreground: '#6b7b8d',
+          fontStyle: ''
+        }
+      },
+      {
+        scope: 'keyword',
+        settings: {
+          foreground: '#778da9',
+          fontStyle: 'bold'
+        }
+      },
+      {
+        scope: 'string',
+        settings: {
+          foreground: '#a3be8c'
+        }
+      },
+      {
+        scope: 'number',
+        settings: {
+          foreground: '#d08770'
+        }
+      },
+      {
+        scope: 'function',
+        settings: {
+          foreground: '#88c0d0'
+        }
+      },
+      {
+        scope: 'variable',
+        settings: {
+          foreground: '#e0e1dd'
+        }
+      },
+      {
+        scope: 'type',
+        settings: {
+          foreground: '#8fbcbb'
+        }
+      },
+      {
+        scope: 'operator',
+        settings: {
+          foreground: '#81a1c1'
+        }
+      }
+    ],
+    semanticTokenColors: {
+      'variable.readonly': '#88c0d0',
+      'property.readonly': '#8fbcbb',
+      'parameter': '#e0e1dd'
+    },
+    uiTheme: 'vs-dark',
+    extensionId: 'plugin.my-plugin'
+  });
+
+  context.subscriptions.add(disposable);
+}</code></pre>
+
+      <h2>getThemes</h2>
+      <p>返回所有已注册主题的数组，包括内置主题和插件注册的主题。</p>
+
+      <div class="param-block">
+        <span class="param-name">返回值</span><span class="param-type">Array&lt;Object&gt;</span>
+        <div class="param-desc">主题对象数组，每个对象包含 <code>id</code>、<code>label</code>/<code>name</code>、<code>type</code> 等属性。</div>
+      </div>
+
+      <h3>getThemes 示例</h3>
+      <pre><code>function activate(context, api) {
+  const themes = api.themes.getThemes();
+
+  console.log('已注册主题数量:', themes.length);
+
+  // 筛选暗色主题
+  const darkThemes = themes.filter(t => t.type === 'dark');
+  console.log('暗色主题:', darkThemes.map(t => t.label || t.name));
+
+  // 筛选亮色主题
+  const lightThemes = themes.filter(t => t.type === 'light');
+  console.log('亮色主题:', lightThemes.map(t => t.label || t.name));
+
+  // 查找特定主题
+  const myTheme = themes.find(t => t.id === 'my-plugin.midnight-blue');
+  if (myTheme) {
+    console.log('找到我的主题:', myTheme.label || myTheme.name);
+  }
+}</code></pre>
+
+      <h2>getActiveTheme</h2>
+      <p>返回当前激活的主题对象。</p>
+
+      <div class="param-block">
+        <span class="param-name">返回值</span><span class="param-type">Object</span>
+        <div class="param-desc">当前激活的主题对象，包含 <code>id</code>、<code>label</code>/<code>name</code>、<code>type</code>、<code>colors</code> 等属性。</div>
+      </div>
+
+      <h3>getActiveTheme 示例</h3>
+      <pre><code>function activate(context, api) {
+  const active = api.themes.getActiveTheme();
+
+  console.log('当前主题 ID:', active.id);
+  console.log('当前主题名称:', active.label || active.name);
+  console.log('当前主题类型:', active.type);
+
+  // 根据当前主题类型调整 UI
+  if (active.type === 'dark') {
+    console.log('当前为暗色主题');
+  } else if (active.type === 'light') {
+    console.log('当前为亮色主题');
+  } else if (active.type === 'hc') {
+    console.log('当前为高对比度主题');
+  }
+
+  // 读取特定颜色值
+  const bgColor = active.colors?.['editor.background'];
+  console.log('编辑器背景色:', bgColor);
+}</code></pre>
+
+      <h2>setActiveTheme</h2>
+      <p>切换到指定 ID 的主题。</p>
+
+      <div class="param-block">
+        <span class="param-name">id</span><span class="param-type">String</span>
+        <div class="param-desc">目标主题的唯一标识符。必须为已注册的主题 ID，否则切换无效。</div>
+      </div>
+
+      <h3>setActiveTheme 示例</h3>
+      <pre><code>function activate(context, api) {
+  // 注册命令：切换到暗色主题
+  context.subscriptions.add(
+    api.commands.registerCommand('myPlugin.switchToDark', () => {
+      api.themes.setActiveTheme('my-plugin.midnight-blue');
+    })
+  );
+
+  // 注册命令：切换到亮色主题
+  context.subscriptions.add(
+    api.commands.registerCommand('myPlugin.switchToLight', () => {
+      const themes = api.themes.getThemes();
+      const lightTheme = themes.find(t => t.type === 'light');
+      if (lightTheme) {
+        api.themes.setActiveTheme(lightTheme.id);
+      }
+    })
+  );
+
+  // 注册命令：循环切换主题
+  context.subscriptions.add(
+    api.commands.registerCommand('myPlugin.cycleTheme', () => {
+      const themes = api.themes.getThemes();
+      const active = api.themes.getActiveTheme();
+      const currentIndex = themes.findIndex(t => t.id === active.id);
+      const nextIndex = (currentIndex + 1) % themes.length;
+      api.themes.setActiveTheme(themes[nextIndex].id);
+      api.window.showInformationMessage(
+        '已切换到: ' + (themes[nextIndex].label || themes[nextIndex].name)
+      );
+    })
+  );
+}</code></pre>
+
+      <h2>onDidChangeActiveTheme</h2>
+      <p>监听激活主题变化事件，当用户或程序切换主题时触发回调。返回 Disposable 对象。</p>
+
+      <div class="param-block">
+        <span class="param-name">callback</span><span class="param-type">Function(newTheme: Object)</span>
+        <div class="param-desc">主题变化时的回调函数，参数为新激活的主题对象。</div>
+      </div>
+
+      <div class="param-block">
+        <span class="param-name">返回值</span><span class="param-type">Disposable</span>
+        <div class="param-desc">Disposable 对象，调用 <code>dispose()</code> 可取消监听。</div>
+      </div>
+
+      <h3>onDidChangeActiveTheme 示例</h3>
+      <pre><code>function activate(context, api) {
+  // 监听主题变化
+  const disposable = api.themes.onDidChangeActiveTheme((newTheme) => {
+    console.log('主题已切换:', newTheme.id);
+    console.log('主题名称:', newTheme.label || newTheme.name);
+    console.log('主题类型:', newTheme.type);
+
+    // 根据新主题调整插件 UI
+    if (newTheme.type === 'dark') {
+      updatePluginUI('dark');
+    } else {
+      updatePluginUI('light');
+    }
+  });
+
+  context.subscriptions.add(disposable);
+
+  function updatePluginUI(themeType) {
+    // 更新 webview 或面板中的样式
+    console.log('更新插件 UI 为:', themeType);
+  }
+}</code></pre>
+
+      <h2>ColorThemeType 枚举</h2>
+      <p>主题类型枚举，用于 <code>theme.type</code> 字段。</p>
+
+      <div class="enum-block">
+        <div class="enum-title">ColorThemeType</div>
+        <div class="enum-item">
+          <span class="enum-val">'light'</span>
+          <span class="enum-label">亮色主题，浅色背景深色文字</span>
+        </div>
+        <div class="enum-item">
+          <span class="enum-val">'dark'</span>
+          <span class="enum-label">暗色主题，深色背景浅色文字</span>
+        </div>
+        <div class="enum-item">
+          <span class="enum-val">'hc'</span>
+          <span class="enum-label">高对比度主题，极端对比度以增强可读性</span>
+        </div>
+      </div>
+
+      <h2>完整示例：主题管理插件</h2>
+      <pre><code>function activate(context, api) {
+  // 1. 注册多个主题
+  const darkTheme = api.themes.registerColorTheme({
+    id: 'my-plugin.ocean-dark',
+    label: 'Ocean Dark',
+    type: 'dark',
+    colors: {
+      'editor.background': '#0b1929',
+      'editor.foreground': '#c5d0db',
+      'editor.lineHighlightBackground': '#112640',
+      'editor.selectionBackground': '#1a4a7a',
+      'editorCursor.foreground': '#5ec4ff',
+      'sideBar.background': '#0b1929',
+      'sideBar.foreground': '#c5d0db',
+      'activityBar.background': '#071220',
+      'statusBar.background': '#071220'
+    },
+    tokenColors: [
+      { scope: 'keyword', settings: { foreground: '#5ec4ff' } },
+      { scope: 'string', settings: { foreground: '#5cffb1' } },
+      { scope: 'comment', settings: { foreground: '#546e7a' } },
+      { scope: 'number', settings: { foreground: '#ffca28' } }
+    ],
+    uiTheme: 'vs-dark',
+    extensionId: 'plugin.my-plugin'
+  });
+  context.subscriptions.add(darkTheme);
+
+  const lightTheme = api.themes.registerColorTheme({
+    id: 'my-plugin.ocean-light',
+    label: 'Ocean Light',
+    type: 'light',
+    colors: {
+      'editor.background': '#f8fbff',
+      'editor.foreground': '#1a2b3c',
+      'editor.lineHighlightBackground': '#e8f0fe',
+      'editor.selectionBackground': '#b3d4fc',
+      'editorCursor.foreground': '#007aff',
+      'sideBar.background': '#f0f5ff',
+      'sideBar.foreground': '#1a2b3c',
+      'activityBar.background': '#e8f0fe',
+      'statusBar.background': '#e8f0fe'
+    },
+    tokenColors: [
+      { scope: 'keyword', settings: { foreground: '#0066cc' } },
+      { scope: 'string', settings: { foreground: '#2e7d32' } },
+      { scope: 'comment', settings: { foreground: '#90a4ae' } },
+      { scope: 'number', settings: { foreground: '#e65100' } }
+    ],
+    uiTheme: 'vs',
+    extensionId: 'plugin.my-plugin'
+  });
+  context.subscriptions.add(lightTheme);
+
+  // 2. 注册主题切换命令
+  context.subscriptions.add(
+    api.commands.registerCommand('myPlugin.toggleTheme', () => {
+      const active = api.themes.getActiveTheme();
+      if (active.type === 'dark') {
+        api.themes.setActiveTheme('my-plugin.ocean-light');
+      } else {
+        api.themes.setActiveTheme('my-plugin.ocean-dark');
+      }
+    })
+  );
+
+  // 3. 监听主题变化，更新状态栏
+  const statusItem = api.window.createStatusBarItem('myPlugin.themeStatus', 'right', 100);
+  function updateStatusText(theme) {
+    statusItem.text = 'Theme: ' + (theme.label || theme.name);
+  }
+  updateStatusText(api.themes.getActiveTheme());
+  statusItem.show();
+
+  const themeWatcher = api.themes.onDidChangeActiveTheme((newTheme) => {
+    updateStatusText(newTheme);
+    api.window.showInformationMessage(
+      '主题已切换为: ' + (newTheme.label || newTheme.name)
+    );
+  });
+  context.subscriptions.add(themeWatcher);
+  context.subscriptions.add(statusItem);
+}
+
+function deactivate() {}
+
+window.__pluginExports = { activate, deactivate, contributes: {} };</code></pre>
+    </article>
+  </main>
+  <script src="../js/main.js"></script>
+</body>
+</html>

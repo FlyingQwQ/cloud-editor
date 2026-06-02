@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>api.languages — OpenCode Plugin Docs</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="logo">Code<span>Editor</span> Plugin Docs</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../guide/overview.html">开发指南</a>
+      <a href="commands.html">API 参考</a>
+      <a href="../faq/common-issues.html">常见问题</a>
+    </nav>
+  </header>
+  <aside class="sidebar">
+    <div class="category">快速开始</div>
+    <div class="category-items">
+      <a href="../index.html">首页</a>
+    </div>
+    <div class="category">开发指南</div>
+    <div class="category-items">
+      <a href="../guide/overview.html">概述与生命周期</a>
+      <a href="../guide/project-structure.html">项目结构</a>
+      <a href="../guide/manifest.html">manifest.json 清单</a>
+      <a href="../guide/plugin-properties.html">plugin.properties</a>
+      <a href="../guide/build-deploy.html">构建与部署</a>
+    </div>
+    <div class="category">前端 API</div>
+    <div class="category-items">
+      <a href="entry-pattern.html">入口文件模式</a>
+      <a href="context.html">context 对象</a>
+      <a href="commands.html">api.commands</a>
+      <a href="window.html">api.window</a>
+      <a href="workspace.html">api.workspace</a>
+      <a href="editor.html">api.editor</a>
+      <a href="languages.html" class="active">api.languages</a>
+      <a href="menus.html">api.menus</a>
+      <a href="views.html">api.views</a>
+      <a href="panels.html">api.panels</a>
+      <a href="keybindings.html">api.keybindings</a>
+      <a href="notifications.html">api.notifications</a>
+      <a href="components.html">api.components</a>
+      <a href="themes.html">api.themes</a>
+      <a href="auth.html">api.auth</a>
+      <a href="webviews.html">api.webviews</a>
+      <a href="terminal.html">api.terminal</a>
+      <a href="event-bus.html">api._eventBus</a>
+      <a href="sandbox.html">window.__pluginSandbox</a>
+    </div>
+    <div class="category">Webview 开发</div>
+    <div class="category-items">
+      <a href="../webview/iframe-mode.html">iframe 隔离模式</a>
+      <a href="../webview/vue-mode.html">原生 Vue 组件模式</a>
+      <a href="../webview/editor-panel.html">编辑器区域面板</a>
+    </div>
+    <div class="category">Java 后端</div>
+    <div class="category-items">
+      <a href="../backend/plugin-entry.html">PluginEntry 接口</a>
+      <a href="../backend/rest-controller.html">REST 控制器</a>
+      <a href="../backend/plugin-management-api.html">插件管理 API</a>
+    </div>
+    <div class="category">枚举与常量</div>
+    <div class="category-items">
+      <a href="../enums/completion-item-kind.html">CompletionItemKind</a>
+      <a href="../enums/diagnostic-severity.html">DiagnosticSeverity</a>
+      <a href="../enums/symbol-kind.html">SymbolKind</a>
+      <a href="../enums/panel-location.html">PanelLocation</a>
+      <a href="../enums/status-bar-position.html">StatusBarPosition</a>
+    </div>
+    <div class="category">常见问题</div>
+    <div class="category-items">
+      <a href="../faq/common-issues.html">常见问题汇总</a>
+    </div>
+  </aside>
+  <main class="content-area">
+    <article>
+      <h1>api.languages</h1>
+      <p><code>api.languages</code> 提供语言功能扩展接口，用于注册代码补全、悬停提示、跳转定义、诊断等编辑器语言特性。API 设计兼容 VS Code Language API 模式。</p>
+
+      <h2>Language Selector 格式</h2>
+      <p>所有 <code>register*Provider</code> 方法的第一个参数为 Language Selector，用于指定该 Provider 适用的文件类型。支持以下格式：</p>
+
+      <table>
+        <thead><tr><th>格式</th><th>类型</th><th>示例</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>字符串</td><td>String</td><td><code>'javascript'</code></td><td>匹配指定语言 ID 的所有文件</td></tr>
+          <tr><td>字符串数组</td><td>String[]</td><td><code>['javascript', 'typescript']</code></td><td>匹配多种语言 ID</td></tr>
+          <tr><td>语言过滤器</td><td>Object</td><td><code>{ language: 'javascript', scheme: 'file' }</code></td><td>按语言 + URI scheme 过滤</td></tr>
+          <tr><td>语言过滤器数组</td><td>Object[]</td><td><code>[{ language: 'javascript' }, { pattern: '**/*.vue' }]</code></td><td>多个过滤器的组合</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Language Filter 对象字段</h3>
+      <div class="param-block">
+        <span class="param-name">language</span><span class="param-type">String</span>
+        <div class="param-desc">语言 ID，如 <code>'javascript'</code>、<code>'python'</code>、<code>'java'</code>。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">scheme</span><span class="param-type">String</span>
+        <div class="param-desc">URI scheme 过滤，如 <code>'file'</code>、<code>'untitled'</code>、<code>'http'</code>。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">pattern</span><span class="param-type">String</span>
+        <div class="param-desc">glob 模式匹配文件路径，如 <code>'**/*.vue'</code>、<code>'src/**/*.ts'</code>。</div>
+      </div>
+
+      <h2>registerCompletionItemProvider</h2>
+      <p>注册代码补全提供者，当用户在编辑器中输入时触发自动补全建议。</p>
+
+      <div class="param-block">
+        <span class="param-name">registerCompletionItemProvider</span><span class="param-type">(selector, provider) -> Disposable</span>
+      </div>
+      <div class="param-block">
+        <span class="param-name">selector</span><span class="param-type">LanguageSelector</span>
+        <div class="param-desc">语言选择器，指定此 Provider 适用的文件类型。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">provider</span><span class="param-type">Object</span>
+        <div class="param-desc">补全提供者对象。</div>
+      </div>
+
+      <h3>provider 对象</h3>
+      <div class="param-block">
+        <span class="param-name">provideCompletionItems</span><span class="param-type">Function(document, position, token, context) -> CompletionItem[] | CompletionList</span>
+        <div class="param-desc">返回补全项列表。<code>document</code> 为文本文档，<code>position</code> 为光标位置，<code>token</code> 为取消令牌，<code>context</code> 为补全触发上下文。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">resolveCompletionItem</span><span class="param-type">Function(item, token) -> CompletionItem (可选)</span>
+        <div class="param-desc">解析补全项的详细信息（如文档、额外编辑），按需调用以提高性能。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">triggerCharacters</span><span class="param-type">String[] (可选)</span>
+        <div class="param-desc">触发字符数组，如 <code>['.', ':', '"']</code>。用户输入这些字符时自动触发补全。</div>
+      </div>
+
+      <pre><code>function activate(context, api) {
+  const disposable = api.languages.registerCompletionItemProvider('javascript', {
+    triggerCharacters: ['.', '"', "'"],
+
+    provideCompletionItems(document, position, token, context) {
+      const line = document.lineAt(position.line);
+      const textBefore = line.text.substring(0, position.character);
+
+      if (textBefore.endsWith('console.')) {
+        return [
+          { label: 'log', kind: 2, detail: 'method', documentation: '输出日志到控制台' },
+          { label: 'error', kind: 2, detail: 'method', documentation: '输出错误到控制台' },
+          { label: 'warn', kind: 2, detail: 'method', documentation: '输出警告到控制台' },
+          { label: 'info', kind: 2, detail: 'method', documentation: '输出信息到控制台' },
+          { label: 'dir', kind: 2, detail: 'method', documentation: '显示对象属性' },
+          { label: 'time', kind: 2, detail: 'method', documentation: '启动计时器' },
+          { label: 'timeEnd', kind: 2, detail: 'method', documentation: '结束计时器' }
+        ];
+      }
+
+      return [];
+    },
+
+    resolveCompletionItem(item, token) {
+      if (item.label === 'log') {
+        item.documentation = 'console.log(...data) - 输出日志信息到控制台';
+      }
+      return item;
+    }
+  });
+  context.subscriptions.add(disposable);
+}</code></pre>
+
+      <h2>registerHoverProvider</h2>
+      <p>注册悬停提示提供者，当用户将鼠标悬停在代码上时显示信息。</p>
+
+      <div class="param-block">
+        <span class="param-name">registerHoverProvider</span><span class="param-type">(selector, provider) -> Disposable</span>
+      </div>
+      <div class="param-block">
+        <span class="param-name">selector</span><span class="param-type">LanguageSelector</span>
+        <div class="param-desc">语言选择器。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">provider.provideHover</span><span class="param-type">Function(document, position, token) -> Hover | undefined</span>
+        <div class="param-desc">返回悬停信息。<code>Hover</code> 对象包含 <code>contents</code>（MarkdownString | MarkedString | 数组）和可选的 <code>range</code>。</div>
+      </div>
+
+      <pre><code>function activate(context, api) {
+  const disposable = api.languages.registerHoverProvider('python', {
+    provideHover(document, position, token) {
+      const wordRange = document.getWordRangeAtPosition(position);
+      if (!wordRange) return undefined;
+
+      const word = document.getText(wordRange);
+      const docs = {
+        'print':   'print(*objects, sep=" ", end="\\n")\n\n将对象打印到文本流',
+        'len':     'len(s)\n\n返回对象的长度',
+        'range':   'range(stop) / range(start, stop[, step])\n\n生成不可变的整数序列',
+        'input':   'input(prompt="")\n\n从标准输入读取一行',
+        'type':    'type(object)\n\n返回对象的类型',
+        'isinstance': 'isinstance(object, classinfo)\n\n判断对象是否是类的实例'
+      };
+
+      if (docs[word]) {
+        return {
+          contents: [`**${word}**\n\n${docs[word]}`],
+          range: wordRange
+        };
+      }
+      return undefined;
+    }
+  });
+  context.subscriptions.add(disposable);
+}</code></pre>
+
+      <h2>registerDefinitionProvider</h2>
+      <p>注册跳转定义提供者，支持"转到定义"功能。</p>
+
+      <div class="param-block">
+        <span class="param-name">registerDefinitionProvider</span><span class="param-type">(selector, provider) -> Disposable</span>
+      </div>
+      <div class="param-block">
+        <span class="param-name">provider.provideDefinition</span><span class="param-type">Function(document, position, token) -> Definition | DefinitionLink[] | undefined</span>
+        <div class="param-desc">返回定义位置。<code>Definition</code> 为单个 Location 或 Location 数组。Location 包含 <code>uri</code> 和 <code>range</code>。</div>
+      </div>
+
+      <pre><code>function activate(context, api) {
+  const disposable = api.languages.registerDefinitionProvider('javascript', {
+    provideDefinition(document, position, token) {
+      const wordRange = document.getWordRangeAtPosition(position);
+      if (!wordRange) return undefined;
+
+      const word = document.getText(wordRange);
+      const text = document.getText();
+      const defPattern = new RegExp(`(const|let|var|function|class)\\s+${word}\\b`, 'g');
+      const matches = [];
+
+      let match;
+      while ((match = defPattern.exec(text)) !== null) {
+        const line = document.positionAt(match.index).line;
+        matches.push({
+          uri: document.uri,
+          range: {
+            startLineNumber: line + 1,
+            startColumn: 1,
+            endLineNumber: line + 1,
+            endColumn: document.lineAt(line).text.length + 1
+          }
+        });
+      }
+      return matches.length > 0 ? matches : undefined;
+    }
+  });
+  context.subscriptions.add(disposable);
+}</code></pre>
+
+      <h2>registerDocumentHighlightProvider</h2>
+      <p>注册文档高亮提供者，高亮当前文档中与光标下符号相同的所有引用。</p>
+
+      <div class="param-block">
+        <span class="param-name">registerDocumentHighlightProvider</span><span class="param-type">(selector, provider) -> Disposable</span>
+      </div>
+      <div class="param-block">
+        <span class="param-name">provider.provideDocumentHighlights</span><span class="param-type">Function(document, position, token) -> DocumentHighlight[] | undefined</span>
+        <div class="param-desc">返回高亮位置数组。每个 <code>DocumentHighlight</code> 包含 <code>range</code> 和可选的 <code>kind</code>（1=文本, 2=读取, 3=写入）。</div>
+      </div>
+
+      <pre><code>function activate(context, api) {
+  const disposable = api.languages.registerDocumentHighlightProvider('javascript', {
+    provideDocumentHighlights(document, position, token) {
+      const wordRange = document.getWordRangeAtPosition(position);
+      if (!wordRange) return undefined;
+
+      const word = document.getText(wordRange);
+      const highlights = [];
+      const lineCount = document.lineCount;
+
+      for (let i = 0; i < lineCount; i++) {
+        const line = document.lineAt(i);
+        let col = line.text.indexOf(word);
+        while (col !== -1) {
+          highlights.push({
+            range: {
+              startLineNumber: i + 1,
+              startColumn: col + 1,
+              endLineNumber: i + 1,
+              endColumn: col + word.length + 1
+            },
+            kind: 1
+          });
+          col = line.text.indexOf(word, col + 1);
+        }
+      }
+      return highlights.length > 0 ? highlights : undefined;
+    }
+  });
+  context.subscriptions.add(disposable);
+}</code></pre>
+
+      <h2>registerReferenceProvider</h2>
+      <p>注册引用查找提供者，支持"查找所有引用"功能。</p>
+
+      <div class="param-block">
+        <span class="param-name">registerReferenceProvider</span><span class="param-type">(selector, provider) -> Disposable</span>
+      </div>
+      <div class="param-block">
+        <span class="param-name">provider.provideReferences</span><span class="param-type">Function(document, position, context, token) -> Location[] | undefined</span>
+        <div class="param-desc">返回引用位置数组。<code>context</code> 包含 <code>includeDeclaration</code> 布尔值。</div>
+      </div>
+
+      <pre><code>function activate(context, api) {
+  const disposable = api.languages.registerReferenceProvider('java', {
+    provideReferences(document, position, refContext, token) {
+      const wordRange = document.getWordRangeAtPosition(position);
+      if (!wordRange) return undefined;
+
+      const word = document.getText(wordRange);
+      const locations = [];
+      const text = document.getText();
+      const lines = text.split('\n');
+
+      for (let i = 0; i < lines.length; i++) {
+        let col = lines[i].indexOf(word);
+        while (col !== -1) {
+          locations.push({
+            uri: document.uri,
+            range: {
+              startLineNumber: i + 1,
+              startColumn: col + 1,
+              endLineNumber: i + 1,
+              endColumn: col + word.length + 1
+            }
+          });
+          col = lines[i].indexOf(word, col + 1);
+        }
+      }
+      return locations.length > 0 ? locations : undefined;
+    }
+  });
+  context.subscriptions.add(disposable);
+}</code></pre>
+
+      <h2>registerCodeActionProvider</h2>
+      <p>注册代码操作提供者，提供快速修复和重构建议。</p>
+
+      <div class="param-block">
+        <span class="param-name">registerCodeActionProvider</span><span class="param-type">(selector, provider) -> Disposable</span>
+      </div>
+      <div class="param-block">
+        <span class="param-name">provider.provideCodeActions</span><span class="param-type">Function(document, range, context, token) -> CodeAction[] | undefined</span>
+        <div class="param-desc">返回代码操作数组。<code>context</code> 包含 <code>diagnostics</code>（触发此操作的诊断信息）和 <code>only</code>（请求的操作类型过滤）。</div>
+      </div>
+
+      <pre><code>function activate(context, api) {
+  const disposable = api.languages.registerCodeActionProvider('javascript', {
+    provideCodeActions(document, range, context, token) {
+      const actions = [];
+
+      for (const diagnostic of context.diagnostics) {
+        if (diagnostic.message.includes('is not defined')) {
+          const word = document.getText(diagnostic.range);
+          actions.push({
+            title: `Add 'var ${word}' declaration`,
+            kind: 'quickfix',
+            edit: {
+              edits: [{
+                resource: document.uri,
+                edit: {
+                  range: { startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 1 },
+                  text: `var ${word};\n`
+                }
+              }]
+            },
+            isPreferred: true
+          });
+        }
+      }
+
+      const selectedText = document.getText(range);
+      if (selectedText.length > 0) {
+        actions.push({
+          title: 'Extract to variable',
+          kind: 'refactor.extract',
+          edit: {
+            edits: [{
+              resource: document.uri,
+              edit: { range: range, text: 'extractedVar' }
+            }, {
+              resource: document.uri,
+              edit: {
+                range: { startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 1 },
+                text: `const extractedVar = ${selectedText};\n`
+              }
+            }]
+          }
+        });
+      }
+      return actions;
+    }
+  });
+  context.subscriptions.add(disposable);
+}</code></pre>
+
+      <h2>registerDocumentSymbolProvider</h2>
+      <p>注册文档符号提供者，提供当前文档的符号大纲（函数、类、变量等）。</p>
+
+      <div class="param-block">
+        <span class="param-name">registerDocumentSymbolProvider</span><span class="param-type">(selector, provider) -> Disposable</span>
+      </div>
+      <div class="param-block">
+        <span class="param-name">provider.provideDocumentSymbols</span><span class="param-type">Function(document, token) -> SymbolInformation[] | DocumentSymbol[] | undefined</span>
+        <div class="param-desc">返回文档符号数组。每个符号包含 <code>name</code>、<code>kind</code>（SymbolKind）、<code>range</code>、<code>selectionRange</code> 和可选的 <code>children</code>。</div>
+      </div>
+
+      <pre><code>function activate(context, api) {
+  const disposable = api.languages.registerDocumentSymbolProvider('python', {
+    provideDocumentSymbols(document, token) {
+      const symbols = [];
+      const lineCount = document.lineCount;
+
+      for (let i = 0; i < lineCount; i++) {
+        const line = document.lineAt(i);
+        const text = line.text;
+
+        const classMatch = text.match(/^class\s+(\w+)/);
+        if (classMatch) {
+          symbols.push({
+            name: classMatch[1],
+            kind: 5,
+            range: { startLineNumber: i + 1, startColumn: 1, endLineNumber: i + 1, endColumn: text.length + 1 },
+            selectionRange: { startLineNumber: i + 1, startColumn: text.indexOf(classMatch[1]) + 1, endLineNumber: i + 1, endColumn: text.indexOf(classMatch[1]) + classMatch[1].length + 1 }
+          });
+        }
+
+        const funcMatch = text.match(/^def\s+(\w+)/);
+        if (funcMatch) {
+          symbols.push({
+            name: funcMatch[1],
+            kind: 12,
+            range: { startLineNumber: i + 1, startColumn: 1, endLineNumber: i + 1, endColumn: text.length + 1 },
+            selectionRange: { startLineNumber: i + 1, startColumn: text.indexOf(funcMatch[1]) + 1, endLineNumber: i + 1, endColumn: text.indexOf(funcMatch[1]) + funcMatch[1].length + 1 }
+          });
+        }
+
+        const varMatch = text.match(/^(\w+)\s*=/);
+        if (varMatch && !text.startsWith('def ') && !text.startsWith('class ')) {
+          symbols.push({
+            name: varMatch[1],
+            kind: 13,
+            range: { startLineNumber: i + 1, startColumn: 1, endLineNumber: i + 1, endColumn: text.length + 1 },
+            selectionRange: { startLineNumber: i + 1, startColumn: 1, endLineNumber: i + 1, endColumn: varMatch[1].length + 1 }
+          });
+        }
+      }
+      return symbols;
+    }
+  });
+  context.subscriptions.add(disposable);
+}</code></pre>
+
+      <h2>registerSignatureHelpProvider</h2>
+      <p>注册签名帮助提供者，在用户输入函数调用时显示参数签名。</p>
+
+      <div class="param-block">
+        <span class="param-name">registerSignatureHelpProvider</span><span class="param-type">(selector, provider, metadata) -> Disposable</span>
+      </div>
+      <div class="param-block">
+        <span class="param-name">selector</span><span class="param-type">LanguageSelector</span>
+        <div class="param-desc">语言选择器。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">provider.provideSignatureHelp</span><span class="param-type">Function(document, position, token, context) -> SignatureHelp | undefined</span>
+        <div class="param-desc">返回签名帮助。包含 <code>signatures</code>（SignatureInformation 数组）、<code>activeSignature</code>（当前激活的签名索引）和 <code>activeParameter</code>（当前参数索引）。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">metadata</span><span class="param-type">Object (可选)</span>
+        <div class="param-desc">签名帮助元数据，包含 <code>triggerCharacters</code>（触发字符数组，如 <code>['(', ',']</code>）和 <code>retriggerCharacters</code>（重新触发字符数组）。</div>
+      </div>
+
+      <pre><code>function activate(context, api) {
+  const disposable = api.languages.registerSignatureHelpProvider(
+    'javascript',
+    {
+      provideSignatureHelp(document, position, token, context) {
+        const line = document.lineAt(position.line);
+        const textBefore = line.text.substring(0, position.character);
+
+        const logMatch = textBefore.match(/console\.log\(/);
+        if (logMatch) {
+          const commaCount = (textBefore.match(/,/g) || []).length;
+          return {
+            signatures: [{
+              label: 'console.log(...data)',
+              documentation: '输出日志信息到控制台',
+              parameters: [{ label: '...data', documentation: '要输出的数据项' }]
+            }],
+            activeSignature: 0,
+            activeParameter: commaCount
+          };
+        }
+
+        const parseMatch = textBefore.match(/JSON\.parse\(/);
+        if (parseMatch) {
+          return {
+            signatures: [{
+              label: 'JSON.parse(text: string, reviver?: Function)',
+              documentation: '解析 JSON 字符串',
+              parameters: [
+                { label: 'text: string', documentation: '要解析的 JSON 字符串' },
+                { label: 'reviver?: Function', documentation: '转换函数，可选' }
+              ]
+            }],
+            activeSignature: 0,
+            activeParameter: 0
+          };
+        }
+        return undefined;
+      }
+    },
+    { triggerCharacters: ['(', ','] }
+  );
+  context.subscriptions.add(disposable);
+}</code></pre>
+
+      <h2>registerTypeDefinitionProvider</h2>
+      <p>注册类型定义提供者，支持"转到类型定义"功能。</p>
+
+      <div class="param-block">
+        <span class="param-name">registerTypeDefinitionProvider</span><span class="param-type">(selector, provider) -> Disposable</span>
+      </div>
+      <div class="param-block">
+        <span class="param-name">provider.provideTypeDefinition</span><span class="param-type">Function(document, position, token) -> Definition | DefinitionLink[] | undefined</span>
+        <div class="param-desc">返回类型定义位置。</div>
+      </div>
+
+      <pre><code>function activate(context, api) {
+  const disposable = api.languages.registerTypeDefinitionProvider('typescript', {
+    provideTypeDefinition(document, position, token) {
+      const wordRange = document.getWordRangeAtPosition(position);
+      if (!wordRange) return undefined;
+
+      const word = document.getText(wordRange);
+      const text = document.getText();
+      const typePattern = new RegExp(`(interface|type)\\s+${word}\\b`, 'g');
+      const locations = [];
+
+      let match;
+      while ((match = typePattern.exec(text)) !== null) {
+        const line = document.positionAt(match.index).line;
+        locations.push({
+          uri: document.uri,
+          range: { startLineNumber: line + 1, startColumn: 1, endLineNumber: line + 1, endColumn: document.lineAt(line).text.length + 1 }
+        });
+      }
+      return locations.length > 0 ? locations : undefined;
+    }
+  });
+  context.subscriptions.add(disposable);
+}</code></pre>
+
+      <h2>registerImplementationProvider</h2>
+      <p>注册实现提供者，支持"转到实现"功能（如跳转到接口的实现类）。</p>
+
+      <div class="param-block">
+        <span class="param-name">registerImplementationProvider</span><span class="param-type">(selector, provider) -> Disposable</span>
+      </div>
+      <div class="param-block">
+        <span class="param-name">provider.provideImplementation</span><span class="param-type">Function(document, position, token) -> Definition | DefinitionLink[] | undefined</span>
+        <div class="param-desc">返回实现位置。</div>
+      </div>
+
+      <pre><code>function activate(context, api) {
+  const disposable = api.languages.registerImplementationProvider('java', {
+    provideImplementation(document, position, token) {
+      const wordRange = document.getWordRangeAtPosition(position);
+      if (!wordRange) return undefined;
+
+      const word = document.getText(wordRange);
+      const text = document.getText();
+      const locations = [];
+      const implPattern = new RegExp(`class\\s+\\w+\\s+implements[^{]*\\b${word}\\b`, 'g');
+
+      let match;
+      while ((match = implPattern.exec(text)) !== null) {
+        const line = document.positionAt(match.index).line;
+        locations.push({
+          uri: document.uri,
+          range: { startLineNumber: line + 1, startColumn: 1, endLineNumber: line + 1, endColumn: document.lineAt(line).text.length + 1 }
+        });
+      }
+      return locations.length > 0 ? locations : undefined;
+    }
+  });
+  context.subscriptions.add(disposable);
+}</code></pre>
+
+      <h2>registerFoldingRangeProvider</h2>
+      <p>注册折叠范围提供者，定义代码折叠区域。</p>
+
+      <div class="param-block">
+        <span class="param-name">registerFoldingRangeProvider</span><span class="param-type">(selector, provider) -> Disposable</span>
+      </div>
+      <div class="param-block">
+        <span class="param-name">provider.provideFoldingRanges</span><span class="param-type">Function(document, context, token) -> FoldingRange[] | undefined</span>
+        <div class="param-desc">返回折叠范围数组。每个 <code>FoldingRange</code> 包含 <code>start</code>、<code>end</code>（行号）和可选的 <code>kind</code>（1=注释, 2=导入, 3=区域）。</div>
+      </div>
+
+      <pre><code>function activate(context, api) {
+  const disposable = api.languages.registerFoldingRangeProvider('javascript', {
+    provideFoldingRanges(document, context, token) {
+      const ranges = [];
+      const lineCount = document.lineCount;
+      const stack = [];
+
+      for (let i = 0; i < lineCount; i++) {
+        const line = document.lineAt(i).text;
+        const openBraces = (line.match(/{/g) || []).length;
+        const closeBraces = (line.match(/}/g) || []).length;
+
+        if (openBraces > 0) stack.push(i);
+        if (closeBraces > 0 && stack.length > 0) {
+          const start = stack.pop();
+          if (start !== i) {
+            ranges.push({ start: start + 1, end: i + 1, kind: undefined });
+          }
+        }
+
+        if (line.includes('/*')) {
+          for (let j = i + 1; j < lineCount; j++) {
+            if (document.lineAt(j).text.includes('*/')) {
+              ranges.push({ start: i + 1, end: j + 1, kind: 1 });
+              break;
+            }
+          }
+        }
+
+        if (line.includes('// #region')) {
+          for (let j = i + 1; j < lineCount; j++) {
+            if (document.lineAt(j).text.includes('// #endregion')) {
+              ranges.push({ start: i + 1, end: j + 1, kind: 3 });
+              break;
+            }
+          }
+        }
+      }
+      return ranges;
+    }
+  });
+  context.subscriptions.add(disposable);
+}</code></pre>
+
+      <h2>registerLinkProvider</h2>
+      <p>注册链接提供者，检测文档中的可点击链接。</p>
+
+      <div class="param-block">
+        <span class="param-name">registerLinkProvider</span><span class="param-type">(selector, provider) -> Disposable</span>
+      </div>
+      <div class="param-block">
+        <span class="param-name">provider.provideDocumentLinks</span><span class="param-type">Function(document, token) -> DocumentLink[] | undefined</span>
+        <div class="param-desc">返回链接数组。每个 <code>DocumentLink</code> 包含 <code>range</code> 和 <code>target</code>（URI 字符串）。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">provider.resolveDocumentLink</span><span class="param-type">Function(link, token) -> DocumentLink (可选)</span>
+        <div class="param-desc">解析链接目标，用于延迟解析场景。</div>
+      </div>
+
+      <pre><code>function activate(context, api) {
+  const disposable = api.languages.registerLinkProvider('markdown', {
+    provideDocumentLinks(document, token) {
+      const links = [];
+      const lineCount = document.lineCount;
+      const linkPattern = /\[([^\]]*)\]\(([^)]+)\)/g;
+
+      for (let i = 0; i < lineCount; i++) {
+        const line = document.lineAt(i);
+        let match;
+        while ((match = linkPattern.exec(line.text)) !== null) {
+          const url = match[2];
+          if (url.startsWith('http://') || url.startsWith('https://')) {
+            const startCol = line.text.indexOf('(', match.index) + 1;
+            links.push({
+              range: { startLineNumber: i + 1, startColumn: startCol + 1, endLineNumber: i + 1, endColumn: startCol + url.length + 1 },
+              target: url
+            });
+          }
+        }
+      }
+      return links.length > 0 ? links : undefined;
+    },
+    resolveDocumentLink(link, token) {
+      return link;
+    }
+  });
+  context.subscriptions.add(disposable);
+}</code></pre>
+
+      <h2>createDiagnosticCollection</h2>
+      <p>创建诊断集合，用于管理和报告代码问题（错误、警告等）。</p>
+
+      <div class="param-block">
+        <span class="param-name">createDiagnosticCollection</span><span class="param-type">(name) -> DiagnosticCollection</span>
+      </div>
+      <div class="param-block">
+        <span class="param-name">name</span><span class="param-type">String</span>
+        <div class="param-desc">诊断集合的名称，用于标识和调试。</div>
+      </div>
+
+      <h3>DiagnosticCollection 方法</h3>
+      <div class="param-block">
+        <span class="param-name">set</span><span class="param-type">Function(uri, diagnostics) -> void</span>
+        <div class="param-desc">设置指定 URI 的诊断信息。<code>uri</code> 为文件 URI，<code>diagnostics</code> 为 Diagnostic 数组。传入空数组可清除该 URI 的诊断。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">get</span><span class="param-type">Function(uri) -> Diagnostic[] | undefined</span>
+        <div class="param-desc">获取指定 URI 的诊断信息数组。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">has</span><span class="param-type">Function(uri) -> boolean</span>
+        <div class="param-desc">判断指定 URI 是否有诊断信息。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">delete</span><span class="param-type">Function(uri) -> void</span>
+        <div class="param-desc">删除指定 URI 的所有诊断信息。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">clear</span><span class="param-type">Function() -> void</span>
+        <div class="param-desc">清除集合中所有 URI 的诊断信息。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">forEach</span><span class="param-type">Function(callback) -> void</span>
+        <div class="param-desc">遍历所有诊断项。<code>callback</code> 签名为 <code>(uri, diagnostics, collection) => void</code>。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">uris</span><span class="param-type">Getter -> URI[]</span>
+        <div class="param-desc">获取集合中所有有诊断信息的 URI 数组。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">size</span><span class="param-type">Getter -> Number</span>
+        <div class="param-desc">获取集合中有诊断信息的 URI 数量。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">getAll</span><span class="param-type">Function() -> Array</span>
+        <div class="param-desc">获取所有诊断项，返回 <code>[{uri, diagnostics}]</code> 格式的数组。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">onDidChange</span><span class="param-type">Event</span>
+        <div class="param-desc">诊断集合变化事件，可注册监听器。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">dispose</span><span class="param-type">Function() -> void</span>
+        <div class="param-desc">销毁诊断集合，清除所有诊断信息并释放资源。</div>
+      </div>
+
+      <pre><code>function activate(context, api) {
+  const collection = api.languages.createDiagnosticCollection('myLinter');
+
+  function lintDocument(uri) {
+    const document = api.workspace.textDocuments.find(d => d.uri === uri);
+    if (!document) return;
+
+    const diagnostics = [];
+    const lineCount = document.lineCount;
+
+    for (let i = 0; i < lineCount; i++) {
+      const line = document.lineAt(i);
+
+      if (line.text !== line.text.trimEnd()) {
+        diagnostics.push({
+          range: {
+            startLineNumber: i + 1,
+            startColumn: line.text.trimEnd().length + 1,
+            endLineNumber: i + 1,
+            endColumn: line.text.length + 1
+          },
+          message: '行尾有多余空格',
+          severity: 2,
+          source: 'myLinter',
+          code: 'trailing-whitespace'
+        });
+      }
+
+      if (line.text.includes('console.log')) {
+        diagnostics.push({
+          range: {
+            startLineNumber: i + 1,
+            startColumn: line.text.indexOf('console.log') + 1,
+            endLineNumber: i + 1,
+            endColumn: line.text.indexOf('console.log') + 12
+          },
+          message: '不应保留 console.log 调用',
+          severity: 1,
+          source: 'myLinter',
+          code: 'no-console'
+        });
+      }
+    }
+    collection.set(uri, diagnostics);
+  }
+
+  context.subscriptions.add(
+    api.workspace.onDidChangeTextDocument(event => lintDocument(event.document.uri))
+  );
+  context.subscriptions.add(
+    api.workspace.onDidOpenTextDocument(document => lintDocument(document.uri))
+  );
+
+  api.workspace.textDocuments.forEach(doc => lintDocument(doc.uri));
+
+  console.log('URI 数量:', collection.size);
+  console.log('所有 URI:', collection.uris);
+
+  collection.forEach((uri, diagnostics) => {
+    console.log(`${uri}: ${diagnostics.length} 个诊断`);
+  });
+
+  collection.onDidChange(() => {
+    console.log('诊断集合已变化');
+  });
+
+  context.subscriptions.add(collection);
+}</code></pre>
+
+      <h2>getDiagnostics</h2>
+      <p>获取指定 URI 或所有文件的诊断信息。</p>
+
+      <div class="param-block">
+        <span class="param-name">getDiagnostics</span><span class="param-type">(uri?) -> Diagnostic[] | Array</span>
+      </div>
+      <div class="param-block">
+        <span class="param-name">uri</span><span class="param-type">String (可选)</span>
+        <div class="param-desc">文件 URI。如果提供，返回该文件的诊断数组；如果省略，返回所有文件的诊断信息数组 <code>[{uri, diagnostics}]</code>。</div>
+      </div>
+
+      <pre><code>function activate(context, api) {
+  const allDiags = api.languages.getDiagnostics();
+  console.log('所有诊断:', allDiags);
+
+  const fileUri = 'file:///path/to/file.js';
+  const fileDiags = api.languages.getDiagnostics(fileUri);
+  console.log('文件诊断:', fileDiags);
+
+  let errorCount = 0;
+  allDiags.forEach(({ uri, diagnostics }) => {
+    diagnostics.forEach(d => {
+      if (d.severity === 1) errorCount++;
+    });
+  });
+  console.log('总错误数:', errorCount);
+}</code></pre>
+
+      <h2>getLanguages</h2>
+      <p>获取当前编辑器支持的所有语言 ID 列表。</p>
+
+      <div class="param-block">
+        <span class="param-name">getLanguages</span><span class="param-type">() -> String[]</span>
+        <div class="param-desc">返回所有已注册语言 ID 的数组。</div>
+      </div>
+
+      <pre><code>function activate(context, api) {
+  const languages = api.languages.getLanguages();
+  console.log('支持的语言:', languages);
+
+  if (languages.includes('rust')) {
+    console.log('支持 Rust 语言');
+  }
+
+  languages.forEach(lang => {
+    api.languages.registerHoverProvider(lang, {
+      provideHover(document, position) {
+        return undefined;
+      }
+    });
+  });
+}</code></pre>
+
+    </article>
+  </main>
+  <script src="../js/main.js"></script>
+</body>
+</html>

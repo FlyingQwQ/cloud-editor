@@ -1,0 +1,14 @@
+{
+  "name": "test-plugin-plugin",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite build --watch"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue2": "^2.3.4",
+    "vite": "^4.5.0",
+    "vue": "^2.7.16"
+  }
+}

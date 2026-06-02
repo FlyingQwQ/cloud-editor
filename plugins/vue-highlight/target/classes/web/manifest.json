@@ -1,0 +1,19 @@
+{
+  "id": "vue-highlight",
+  "name": "Vue Highlight",
+  "version": "1.0.0",
+  "description": "Monarch syntax highlighting for Vue single-file components",
+  "author": "Editor Team",
+  "activationEvents": ["*"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "vue",
+        "extensions": [".vue"],
+        "aliases": ["Vue", "vue"]
+      }
+    ]
+  },
+  "entry": "index.js",
+  "icon": "default"
+}

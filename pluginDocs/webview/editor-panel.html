@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>编辑器区域面板 — Webview 开发</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="logo">Code<span>Editor</span> Plugin Docs</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../guide/overview.html">开发指南</a>
+      <a href="../api/commands.html">API 参考</a>
+      <a href="../faq/common-issues.html">常见问题</a>
+    </nav>
+  </header>
+  <aside class="sidebar">
+    <div class="category">快速开始</div>
+    <div class="category-items">
+      <a href="../index.html">首页</a>
+    </div>
+    <div class="category">开发指南</div>
+    <div class="category-items">
+      <a href="../guide/overview.html">概述与生命周期</a>
+      <a href="../guide/project-structure.html">项目结构</a>
+      <a href="../guide/manifest.html">manifest.json 清单</a>
+      <a href="../guide/plugin-properties.html">plugin.properties</a>
+      <a href="../guide/build-deploy.html">构建与部署</a>
+    </div>
+    <div class="category">前端 API</div>
+    <div class="category-items">
+      <a href="../api/entry-pattern.html">入口文件模式</a>
+      <a href="../api/context.html">context 对象</a>
+      <a href="../api/commands.html">api.commands</a>
+      <a href="../api/window.html">api.window</a>
+      <a href="../api/workspace.html">api.workspace</a>
+      <a href="../api/editor.html">api.editor</a>
+      <a href="../api/languages.html">api.languages</a>
+      <a href="../api/menus.html">api.menus</a>
+      <a href="../api/views.html">api.views</a>
+      <a href="../api/panels.html">api.panels</a>
+      <a href="../api/keybindings.html">api.keybindings</a>
+      <a href="../api/notifications.html">api.notifications</a>
+      <a href="../api/components.html">api.components</a>
+      <a href="../api/themes.html">api.themes</a>
+      <a href="../api/auth.html">api.auth</a>
+      <a href="../api/webviews.html">api.webviews</a>
+      <a href="../api/terminal.html">api.terminal</a>
+      <a href="../api/event-bus.html">api._eventBus</a>
+      <a href="../api/sandbox.html">window.__pluginSandbox</a>
+    </div>
+    <div class="category">Webview 开发</div>
+    <div class="category-items">
+      <a href="iframe-mode.html">iframe 隔离模式</a>
+      <a href="vue-mode.html">原生 Vue 组件模式</a>
+      <a href="editor-panel.html">编辑器区域面板</a>
+    </div>
+    <div class="category">Java 后端</div>
+    <div class="category-items">
+      <a href="../backend/plugin-entry.html">PluginEntry 接口</a>
+      <a href="../backend/rest-controller.html">REST 控制器</a>
+      <a href="../backend/plugin-management-api.html">插件管理 API</a>
+    </div>
+    <div class="category">枚举与常量</div>
+    <div class="category-items">
+      <a href="../enums/completion-item-kind.html">CompletionItemKind</a>
+      <a href="../enums/diagnostic-severity.html">DiagnosticSeverity</a>
+      <a href="../enums/symbol-kind.html">SymbolKind</a>
+      <a href="../enums/panel-location.html">PanelLocation</a>
+      <a href="../enums/status-bar-position.html">StatusBarPosition</a>
+    </div>
+    <div class="category">常见问题</div>
+    <div class="category-items">
+      <a href="../faq/common-issues.html">常见问题汇总</a>
+    </div>
+  </aside>
+  <main class="content-area">
+    <article>
+      <h1>编辑器区域面板</h1>
+      <p>编辑器区域面板通过设置 <code>location: 'editor'</code>，将面板作为编辑器标签页打开。这种方式适合需要在编辑器主区域展示内容的场景，如预览面板、文档查看器、图表展示等。</p>
+
+      <h2>完整代码示例</h2>
+      <pre><code>// web-src/index.js
+
+import PreviewPanel from './components/PreviewPanel.vue';
+
+function activate(context, api) {
+  // 1. 注册编辑器区域面板
+  api.panels.registerPanel({
+    id: 'myPlugin.editorPanel',
+    title: 'Preview',
+    location: 'editor',        // 关键：在编辑器标签页区域打开
+    component: PreviewPanel,   // Vue 组件
+    pinned: false,
+    visible: false
+  });
+
+  // 2. 注册打开编辑器面板的命令
+  const disposable = api.commands.registerCommand('myPlugin.openPreview', () => {
+    api.panels.showPanel('myPlugin.editorPanel');
+  }, { title: 'Open Preview', category: 'My Plugin' });
+  context.subscriptions.add(disposable);
+
+  // 3. 也可以注册右键菜单
+  api.menus.registerMenuItem('editor/context', {
+    command: 'myPlugin.openPreview',
+    label: 'Open Preview',
+    group: 'myPlugin',
+    order: 1
+  });
+}
+
+function deactivate() {}
+
+window.__pluginExports = { activate, deactivate, contributes: {} };
+</code></pre>
+
+      <h2>编辑器面板组件示例</h2>
+      <pre><code>&lt;!-- web-src/components/PreviewPanel.vue --&gt;
+&lt;template&gt;
+  &lt;div class="preview-panel"&gt;
+    &lt;div class="toolbar"&gt;
+      &lt;button @click="refresh"&gt;刷新&lt;/button&gt;
+      &lt;button @click="close"&gt;关闭&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div class="content" v-html="renderedContent"&gt;&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/template&gt;
+
+&lt;script&gt;
+export default {
+  data() {
+    return {
+      renderedContent: ''
+    };
+  },
+  created() {
+    const sandbox = window.__pluginSandbox || {};
+    this.api = sandbox.api;
+    this.eventBus = sandbox.eventBus;
+
+    // 监听活动编辑器变化
+    this.api.window.onDidChangeActiveTextEditor((editor) => {
+      if (editor) {
+        this.refresh();
+      }
+    });
+
+    this.refresh();
+  },
+  methods: {
+    refresh() {
+      const editor = this.api.window.activeTextEditor;
+      if (editor) {
+        this.renderedContent = '&lt;pre&gt;' + editor.document.content + '&lt;/pre&gt;';
+      }
+    },
+    close() {
+      this.api.panels.hidePanel('myPlugin.editorPanel');
+    }
+  }
+};
+&lt;/script&gt;
+
+&lt;style scoped&gt;
+.preview-panel {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.toolbar {
+  padding: 4px 8px;
+  border-bottom: 1px solid #e0e0e0;
+  display: flex;
+  gap: 4px;
+}
+.content {
+  flex: 1;
+  overflow: auto;
+  padding: 12px;
+}
+&lt;/style&gt;
+</code></pre>
+
+      <h2>面板位置对比</h2>
+      <table>
+        <thead>
+          <tr><th>位置</th><th>location 值</th><th>说明</th><th>适用场景</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>右侧面板</td><td><code>'right'</code></td><td>在编辑器右侧的面板区域显示，可与其他右侧面板并排</td><td>大纲、属性面板、搜索结果</td></tr>
+          <tr><td>底部面板</td><td><code>'bottom'</code></td><td>在编辑器底部的面板区域显示，可与其他底部面板并排</td><td>终端、输出、问题面板</td></tr>
+          <tr><td>编辑器区域</td><td><code>'editor'</code></td><td>作为编辑器标签页打开，占据编辑器主区域</td><td>预览、图表、文档查看器、自定义编辑器</td></tr>
+        </tbody>
+      </table>
+
+      <h2>编辑器区域面板的特点</h2>
+      <div class="callout info">
+        <div class="callout-title">特点说明</div>
+        <ul>
+          <li><strong>标签页形式</strong>：面板以编辑器标签页的形式打开，与普通文件标签页并列</li>
+          <li><strong>占据主区域</strong>：面板占据编辑器的主内容区域，拥有最大的显示空间</li>
+          <li><strong>可切换</strong>：用户可以在文件标签页和面板标签页之间自由切换</li>
+          <li><strong>组件类型灵活</strong>：可以使用 Vue 组件对象，也可以使用 <code>'WebviewPanelContent'</code>（iframe 隔离模式）</li>
+        </ul>
+      </div>
+
+      <h2>使用 WebviewPanelContent 的编辑器面板</h2>
+      <pre><code>// 使用 iframe 隔离模式的编辑器面板
+api.panels.registerPanel({
+  id: 'myPlugin.webviewEditorPanel',
+  title: 'Webview Preview',
+  location: 'editor',
+  component: 'WebviewPanelContent',  // iframe 隔离模式
+  pinned: false,
+  visible: false
+});
+
+// 监听事件提供 HTML
+const eventBus = api._eventBus;
+
+eventBus.$on('webview-panel-show', (data) => {
+  if (data.id === 'myPlugin.webviewEditorPanel') {
+    eventBus.$emit('webview-html-update', {
+      id: 'myPlugin.webviewEditorPanel',
+      html: generatePreviewHTML()
+    });
+  }
+});
+
+eventBus.$on('webview-panel-ready', (data) => {
+  if (data.id === 'myPlugin.webviewEditorPanel') {
+    eventBus.$emit('webview-html-update', {
+      id: 'myPlugin.webviewEditorPanel',
+      html: generatePreviewHTML()
+    });
+  }
+});
+</code></pre>
+
+      <h2>面板操作</h2>
+      <pre><code>// 显示编辑器面板
+api.panels.showPanel('myPlugin.editorPanel');
+
+// 隐藏编辑器面板
+api.panels.hidePanel('myPlugin.editorPanel');
+
+// 切换面板显示/隐藏
+api.panels.togglePanel('myPlugin.editorPanel');
+
+// 查询面板信息
+const panel = api.panels.getPanel('myPlugin.editorPanel');
+// panel = { id, title, location, visible, ... }
+
+// 获取所有编辑器区域面板
+const editorPanels = api.panels.getPanels('editor');
+</code></pre>
+
+      <h2>注意事项</h2>
+      <div class="callout warning">
+        <div class="callout-title">注意事项</div>
+        <ul>
+          <li>编辑器区域面板的 <code>visible</code> 默认设为 <code>false</code>，需要通过命令或菜单手动调用 <code>showPanel()</code> 来显示</li>
+          <li>编辑器区域面板不会自动随文件切换而更新内容，需要在组件中监听 <code>onDidChangeActiveTextEditor</code> 事件</li>
+          <li>如果面板需要与当前活动编辑器联动，建议在 <code>created</code> 钩子中订阅编辑器事件，在 <code>beforeDestroy</code> 中取消订阅</li>
+        </ul>
+      </div>
+
+    </article>
+  </main>
+  <script src="../js/main.js"></script>
+</body>
+</html>

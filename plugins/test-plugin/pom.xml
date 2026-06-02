@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.editor</groupId>
+        <artifactId>editor-plugin-parent</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>test-plugin-plugin</artifactId>
+    <name>Test Plugin Plugin</name>
+    <description>Extension API feature demo plugin showcasing all extension points</description>
+
+    <properties>
+        <plugin.id>test-plugin</plugin.id>
+        <plugin.main-class>com.editor.plugin.EmptyPluginEntry</plugin.main-class>
+        <plugin.author>Editor Team</plugin.author>
+        <plugin.skip.frontend-build>false</plugin.skip.frontend-build>
+    </properties>
+</project>

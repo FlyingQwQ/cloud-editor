@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>api.notifications — OpenCode Plugin Docs</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="logo">Code<span>Editor</span> Plugin Docs</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../guide/overview.html">开发指南</a>
+      <a href="commands.html">API 参考</a>
+      <a href="../faq/common-issues.html">常见问题</a>
+    </nav>
+  </header>
+  <aside class="sidebar">
+    <div class="category">快速开始</div>
+    <div class="category-items">
+      <a href="../index.html">首页</a>
+    </div>
+    <div class="category">开发指南</div>
+    <div class="category-items">
+      <a href="../guide/overview.html">概述与生命周期</a>
+      <a href="../guide/project-structure.html">项目结构</a>
+      <a href="../guide/manifest.html">manifest.json 清单</a>
+      <a href="../guide/plugin-properties.html">plugin.properties</a>
+      <a href="../guide/build-deploy.html">构建与部署</a>
+    </div>
+    <div class="category">前端 API</div>
+    <div class="category-items">
+      <a href="entry-pattern.html">入口文件模式</a>
+      <a href="context.html">context 对象</a>
+      <a href="commands.html">api.commands</a>
+      <a href="window.html">api.window</a>
+      <a href="workspace.html">api.workspace</a>
+      <a href="editor.html">api.editor</a>
+      <a href="languages.html">api.languages</a>
+      <a href="menus.html">api.menus</a>
+      <a href="views.html">api.views</a>
+      <a href="panels.html">api.panels</a>
+      <a href="keybindings.html">api.keybindings</a>
+      <a href="notifications.html" class="active">api.notifications</a>
+      <a href="components.html">api.components</a>
+      <a href="themes.html">api.themes</a>
+      <a href="auth.html">api.auth</a>
+      <a href="webviews.html">api.webviews</a>
+      <a href="terminal.html">api.terminal</a>
+      <a href="event-bus.html">api._eventBus</a>
+      <a href="sandbox.html">window.__pluginSandbox</a>
+    </div>
+    <div class="category">Webview 开发</div>
+    <div class="category-items">
+      <a href="../webview/iframe-mode.html">iframe 隔离模式</a>
+      <a href="../webview/vue-mode.html">原生 Vue 组件模式</a>
+      <a href="../webview/editor-panel.html">编辑器区域面板</a>
+    </div>
+    <div class="category">Java 后端</div>
+    <div class="category-items">
+      <a href="../backend/plugin-entry.html">PluginEntry 接口</a>
+      <a href="../backend/rest-controller.html">REST 控制器</a>
+      <a href="../backend/plugin-management-api.html">插件管理 API</a>
+    </div>
+    <div class="category">枚举与常量</div>
+    <div class="category-items">
+      <a href="../enums/completion-item-kind.html">CompletionItemKind</a>
+      <a href="../enums/diagnostic-severity.html">DiagnosticSeverity</a>
+      <a href="../enums/symbol-kind.html">SymbolKind</a>
+      <a href="../enums/panel-location.html">PanelLocation</a>
+      <a href="../enums/status-bar-position.html">StatusBarPosition</a>
+    </div>
+    <div class="category">常见问题</div>
+    <div class="category-items">
+      <a href="../faq/common-issues.html">常见问题汇总</a>
+    </div>
+  </aside>
+  <main class="content-area">
+    <article>
+      <h1>api.notifications</h1>
+      <p><code>api.notifications</code> 提供通知消息管理接口，用于向用户显示信息、警告、错误和进度通知。</p>
+
+      <h2>show</h2>
+      <p>显示一个自定义通知消息，支持完整的配置选项。</p>
+
+      <div class="param-block">
+        <span class="param-name">show</span><span class="param-type">(options: Object) -> Notification</span>
+      </div>
+
+      <h3>options 对象字段</h3>
+      <div class="param-block">
+        <span class="param-name">message</span><span class="param-type">String</span>
+        <div class="param-desc">通知消息文本。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">severity</span><span class="param-type">NotificationSeverity (可选)</span>
+        <div class="param-desc">通知严重级别。默认为 <code>NotificationSeverity.Info</code>。详见 NotificationSeverity 章节。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">source</span><span class="param-type">String (可选)</span>
+        <div class="param-desc">通知来源标识，通常为插件名称。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">actions</span><span class="param-type">Array (可选)</span>
+        <div class="param-desc">通知操作按钮数组。每个操作项包含 <code>label</code>（按钮文本）和可选的 <code>command</code>（点击时执行的命令 ID）。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">progress</span><span class="param-type">Object (可选)</span>
+        <div class="param-desc">进度信息对象。包含 <code>title</code>（进度标题）和可选的 <code>percentage</code>（进度百分比，0-100）。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">closable</span><span class="param-type">Boolean (可选)</span>
+        <div class="param-desc">通知是否可手动关闭。默认为 <code>true</code>。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">timeout</span><span class="param-type">Number (可选)</span>
+        <div class="param-desc">通知自动关闭时间（毫秒）。设为 <code>0</code> 表示不自动关闭。默认根据严重级别自动设置。</div>
+      </div>
+
+      <h3>返回值</h3>
+      <div class="param-block">
+        <span class="param-name">返回</span><span class="param-type">Notification</span>
+        <div class="param-desc">通知对象，可用于后续操作。详见 Notification 对象章节。</div>
+      </div>
+
+      <pre><code>function activate(context, api) {
+  // 显示带操作按钮的信息通知
+  const notification = api.notifications.show({
+    message: '文件已保存成功',
+    severity: 3, // NotificationSeverity.Info
+    source: 'myPlugin',
+    actions: [
+      { label: '查看文件', command: 'myPlugin.openFile' },
+      { label: '忽略' }
+    ],
+    closable: true,
+    timeout: 5000
+  });
+
+  // 监听通知关闭事件
+  notification.onDidClose(() => {
+    console.log('通知已关闭');
+  });
+
+  // 显示带进度的通知
+  const progressNotification = api.notifications.show({
+    message: '正在部署项目...',
+    severity: 4, // NotificationSeverity.Progress
+    source: 'myPlugin',
+    progress: {
+      title: '部署进度',
+      percentage: 30
+    },
+    closable: false,
+    timeout: 0
+  });
+
+  // 更新进度
+  setTimeout(() => {
+    progressNotification.update({
+      message: '正在编译...',
+      progress: { percentage: 60 }
+    });
+  }, 2000);
+
+  setTimeout(() => {
+    progressNotification.update({
+      message: '部署完成',
+      progress: { percentage: 100 }
+    });
+    progressNotification.close();
+  }, 4000);
+}</code></pre>
+
+      <h2>info</h2>
+      <p>显示信息级别通知的快捷方法。</p>
+
+      <div class="param-block">
+        <span class="param-name">info</span><span class="param-type">(message: string) -> void</span>
+      </div>
+      <div class="param-block">
+        <span class="param-name">message</span><span class="param-type">String</span>
+        <div class="param-desc">信息通知消息文本。</div>
+      </div>
+
+      <pre><code>function activate(context, api) {
+  api.notifications.info('插件已成功激活');
+  api.notifications.info('配置已更新');
+  api.notifications.info('3 个文件已同步');
+}</code></pre>
+
+      <h2>warning</h2>
+      <p>显示警告级别通知的快捷方法。</p>
+
+      <div class="param-block">
+        <span class="param-name">warning</span><span class="param-type">(message: string) -> void</span>
+      </div>
+      <div class="param-block">
+        <span class="param-name">message</span><span class="param-type">String</span>
+        <div class="param-desc">警告通知消息文本。</div>
+      </div>
+
+      <pre><code>function activate(context, api) {
+  api.notifications.warning('配置文件格式不正确，将使用默认值');
+  api.notifications.warning('检测到未保存的更改');
+  api.notifications.warning('内存使用率接近阈值');
+}</code></pre>
+
+      <h2>error</h2>
+      <p>显示错误级别通知的快捷方法。</p>
+
+      <div class="param-block">
+        <span class="param-name">error</span><span class="param-type">(message: string) -> void</span>
+      </div>
+      <div class="param-block">
+        <span class="param-name">message</span><span class="param-type">String</span>
+        <div class="param-desc">错误通知消息文本。</div>
+      </div>
+
+      <pre><code>function activate(context, api) {
+  api.notifications.error('无法连接到服务器');
+  api.notifications.error('文件读取失败: permission denied');
+  api.notifications.error('插件初始化失败');
+}</code></pre>
+
+      <h2>progress</h2>
+      <p>显示进度级别通知的快捷方法。</p>
+
+      <div class="param-block">
+        <span class="param-name">progress</span><span class="param-type">(message: string) -> Notification</span>
+      </div>
+      <div class="param-block">
+        <span class="param-name">message</span><span class="param-type">String</span>
+        <div class="param-desc">进度通知消息文本。</div>
+      </div>
+
+      <pre><code>function activate(context, api) {
+  const progressNotif = api.notifications.progress('正在安装依赖...');
+
+  setTimeout(() => {
+    progressNotif.update({ message: '正在下载包...' });
+  }, 1000);
+
+  setTimeout(() => {
+    progressNotif.update({ message: '正在解析依赖树...' });
+  }, 2000);
+
+  setTimeout(() => {
+    progressNotif.update({ message: '安装完成' });
+    progressNotif.close();
+  }, 3000);
+}</code></pre>
+
+      <h2>close</h2>
+      <p>关闭指定 ID 的通知。</p>
+
+      <div class="param-block">
+        <span class="param-name">close</span><span class="param-type">(id: string) -> void</span>
+      </div>
+      <div class="param-block">
+        <span class="param-name">id</span><span class="param-type">String</span>
+        <div class="param-desc">通知的唯一 ID。</div>
+      </div>
+
+      <pre><code>function activate(context, api) {
+  const notification = api.notifications.show({
+    message: '正在处理...',
+    severity: 4,
+    timeout: 0
+  });
+
+  setTimeout(() => {
+    api.notifications.close(notification.id);
+  }, 5000);
+}</code></pre>
+
+      <h2>clear</h2>
+      <p>清除所有通知。</p>
+
+      <div class="param-block">
+        <span class="param-name">clear</span><span class="param-type">() -> void</span>
+        <div class="param-desc">清除编辑器中所有当前显示的通知消息。</div>
+      </div>
+
+      <pre><code>function activate(context, api) {
+  api.notifications.clear();
+}</code></pre>
+
+      <h2>Notification 对象</h2>
+      <p><code>show()</code> 和 <code>progress()</code> 方法返回的 Notification 对象包含以下属性和方法：</p>
+
+      <div class="param-block">
+        <span class="param-name">id</span><span class="param-type">String</span>
+        <div class="param-desc">通知的唯一标识符。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">message</span><span class="param-type">String</span>
+        <div class="param-desc">通知消息文本。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">severity</span><span class="param-type">NotificationSeverity</span>
+        <div class="param-desc">通知严重级别。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">source</span><span class="param-type">String</span>
+        <div class="param-desc">通知来源标识。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">actions</span><span class="param-type">Array</span>
+        <div class="param-desc">通知操作按钮数组。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">progress</span><span class="param-type">Object</span>
+        <div class="param-desc">进度信息对象。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">closable</span><span class="param-type">Boolean</span>
+        <div class="param-desc">通知是否可手动关闭。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">timeout</span><span class="param-type">Number</span>
+        <div class="param-desc">自动关闭时间（毫秒）。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">close</span><span class="param-type">Function() -> void</span>
+        <div class="param-desc">手动关闭此通知。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">update</span><span class="param-type">Function(options) -> void</span>
+        <div class="param-desc">更新通知内容。<code>options</code> 可包含 <code>message</code>、<code>progress</code>、<code>actions</code> 等字段。</div>
+      </div>
+      <div class="param-block">
+        <span class="param-name">onDidClose</span><span class="param-type">Event</span>
+        <div class="param-desc">通知关闭事件。可注册回调函数监听通知关闭。</div>
+      </div>
+
+      <h2>NotificationSeverity</h2>
+      <p>通知严重级别枚举：</p>
+
+      <div class="enum-block">
+        <div class="enum-title">NotificationSeverity</div>
+        <div class="enum-item"><span class="enum-val">Info = 3</span><span class="enum-label">信息通知，蓝色图标</span></div>
+        <div class="enum-item"><span class="enum-val">Warning = 2</span><span class="enum-label">警告通知，黄色图标</span></div>
+        <div class="enum-item"><span class="enum-val">Error = 1</span><span class="enum-label">错误通知，红色图标</span></div>
+        <div class="enum-item"><span class="enum-val">Progress = 4</span><span class="enum-label">进度通知，带进度条</span></div>
+      </div>
+
+      <h2>完整示例</h2>
+      <pre><code>function activate(context, api) {
+  // 1. 简单信息通知
+  api.notifications.info('插件已激活');
+
+  // 2. 带操作按钮的通知
+  const actionNotif = api.notifications.show({
+    message: '发现 3 个代码问题',
+    severity: 2, // Warning
+    source: 'myPlugin',
+    actions: [
+      { label: '查看详情', command: 'myPlugin.showProblems' },
+      { label: '忽略', command: 'myPlugin.dismissProblems' }
+    ],
+    closable: true,
+    timeout: 10000
+  });
+
+  actionNotif.onDidClose(() => {
+    console.log('问题通知已关闭');
+  });
+
+  // 3. 进度通知
+  const deployNotif = api.notifications.progress('正在部署项目...');
+
+  const steps = [
+    { message: '正在编译...', percentage: 25 },
+    { message: '正在打包...', percentage: 50 },
+    { message: '正在上传...', percentage: 75 },
+    { message: '部署完成', percentage: 100 }
+  ];
+
+  let stepIndex = 0;
+  const updateInterval = setInterval(() => {
+    if (stepIndex < steps.length) {
+      deployNotif.update({
+        message: steps[stepIndex].message,
+        progress: { percentage: steps[stepIndex].percentage }
+      });
+      stepIndex++;
+    } else {
+      clearInterval(updateInterval);
+      deployNotif.close();
+      api.notifications.info('部署成功完成');
+    }
+  }, 1500);
+
+  // 4. 错误通知
+  api.commands.registerCommand('myPlugin.testConnection', async () => {
+    try {
+      const result = await api.httpApi.post('/api/my-plugin/test');
+      if (result.success) {
+        api.notifications.info('连接测试成功');
+      } else {
+        api.notifications.error(`连接失败: ${result.message}`);
+      }
+    } catch (err) {
+      api.notifications.error(`连接异常: ${err.message}`);
+    }
+  });
+
+  // 5. 清除所有通知
+  api.commands.registerCommand('myPlugin.clearNotifications', () => {
+    api.notifications.clear();
+  });
+}</code></pre>
+
+    </article>
+  </main>
+  <script src="../js/main.js"></script>
+</body>
+</html>
